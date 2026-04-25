@@ -1,0 +1,89 @@
+<div class="an">
+  <div class="an__top">
+    <vy-page-header title="Announcements" subtitle="Platform-wide notices shown inside every tenant app."></vy-page-header>
+    <div class="an__top-actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      @if (tokenService.hasSAPermission(SaPermission.SA_ANNOUNCEMENT_CREATE) && !showForm()) {
+        <button mat-flat-button color="primary" (click)="openForm()">
+          <mat-icon>campaign</mat-icon>
+          New announcement
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <form [formGroup]="form" (ngSubmit)="create()" class="an__form">
+      <div class="an__form-head">
+        <mat-icon>campaign</mat-icon>
+        <h3>Post a new announcement</h3>
+      </div>
+      <mat-form-field appearance="outline" class="an__full">
+        <mat-label>Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Scheduled maintenance on Friday 22:00 UTC" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="an__full">
+        <mat-label>Body</mat-label>
+        <textarea matInput rows="4" formControlName="body" placeholder="Details shown to all tenants…"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="an__sev">
+        <mat-label>Severity</mat-label>
+        <mat-select formControlName="severity">
+          <mat-option value="info">Info</mat-option>
+          <mat-option value="success">Success</mat-option>
+          <mat-option value="warning">Warning</mat-option>
+          <mat-option value="critical">Critical</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="an__form-actions">
+        <button type="button" mat-button (click)="cancel()">Cancel</button>
+        <button type="submit" mat-flat-button color="primary" [disabled]="form.invalid || creating()">
+          @if (creating()) { Posting… } @else { Post announcement }
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="an__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading announcements…</span>
+    </div>
+  } @else if (announcements().length === 0) {
+    <vy-empty-state
+      icon="campaign"
+      title="No announcements"
+      message="When you post an announcement, it appears inside every tenant's app."
+    ></vy-empty-state>
+  } @else {
+    <div class="an__list">
+      @for (a of announcements(); track a.oid) {
+        <article class="an__item" [class.an__item--inactive]="!a.active">
+          <div class="an__item-head">
+            <span class="chip" [class]="sevClass(a.severity)">
+              <mat-icon>{{ sevIcon(a.severity) }}</mat-icon>
+              {{ a.severity | uppercase }}
+            </span>
+            <h3 class="an__title">{{ a.title }}</h3>
+            <span class="an__date">Posted {{ a.createdAt | slice:0:10 }}</span>
+            @if (tokenService.hasSAPermission(SaPermission.SA_ANNOUNCEMENT_DELETE)) {
+              <button mat-icon-button (click)="remove(a)" matTooltip="Delete" class="an__del">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+          <p class="an__body">{{ a.body }}</p>
+          <div class="an__meta">
+            <span><mat-icon>schedule</mat-icon>Active {{ a.startsAt | slice:0:10 }} → {{ a.endsAt ? (a.endsAt | slice:0:10) : '∞' }}</span>
+            @if (!a.active) {
+              <span class="chip chip-muted">INACTIVE</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

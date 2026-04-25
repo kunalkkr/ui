@@ -1,0 +1,19 @@
+<div class="g" [class.g--sm]="size() === 'sm'" [class.g--md]="size() === 'md'" [class.g--lg]="size() === 'lg'">
+  <svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="50" fill="none" stroke="var(--vy-bg-elevated)" stroke-width="12"></circle>
+    <circle
+      cx="60" cy="60" r="50"
+      fill="none"
+      [attr.stroke]="strokeColor()"
+      stroke-width="12"
+      [attr.stroke-dasharray]="dashArray()"
+      stroke-dashoffset="0"
+      stroke-linecap="round"
+      transform="rotate(-90 60 60)"
+    ></circle>
+  </svg>
+  <div class="g__center">
+    <div class="g__value" [style.color]="strokeColor()">{{ display() }}</div>
+    @if (label()) { <div class="g__label">{{ label() }}</div> }
+  </div>
+</div>

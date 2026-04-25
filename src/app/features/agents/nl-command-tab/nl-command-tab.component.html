@@ -1,0 +1,61 @@
+<div class="chat-container">
+  <div class="chat-messages">
+    @if (conversation().length === 0) {
+      <div class="welcome">
+        <mat-icon class="welcome-icon">psychology</mat-icon>
+        <h3>Ask Vyomira AI</h3>
+        <p>Ask any question about this server in plain English. The AI will run diagnostic commands and summarize the results.</p>
+        <div class="examples">
+          <span class="example" (click)="question = 'Why is the Java app slow?'; ask()">Why is the Java app slow?</span>
+          <span class="example" (click)="question = 'Is this server running out of memory?'; ask()">Is this server running out of memory?</span>
+          <span class="example" (click)="question = 'Show me the top CPU consumers'; ask()">Show me the top CPU consumers</span>
+        </div>
+      </div>
+    }
+
+    @for (entry of conversation(); track $index) {
+      <div [class]="'message message-' + entry.type">
+        @if (entry.type === 'question') {
+          <div class="message-header">
+            <mat-icon>person</mat-icon> You
+          </div>
+          <p>{{ entry.content }}</p>
+        } @else if (entry.type === 'commands') {
+          <div class="message-header">
+            <mat-icon>terminal</mat-icon> Commands Dispatched
+          </div>
+          <p>{{ entry.content }}</p>
+          @if (entry.commands) {
+            <div class="command-chips">
+              @for (cmd of entry.commands; track cmd) {
+                <span class="command-chip">$ {{ cmd }}</span>
+              }
+            </div>
+          }
+        } @else {
+          <div class="message-header">
+            <mat-icon>psychology</mat-icon> Vyomira AI
+          </div>
+          <p class="summary-text">{{ entry.content }}</p>
+        }
+      </div>
+    }
+
+    @if (asking()) {
+      <div class="message message-loading">
+        <mat-spinner diameter="20"></mat-spinner>
+        <span>{{ statusMessage() || 'Analyzing...' }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="chat-input">
+    <mat-form-field appearance="outline" class="input-field">
+      <input matInput [(ngModel)]="question" placeholder="Ask about this server..."
+             (keydown)="onKeydown($event)" [disabled]="asking()" />
+    </mat-form-field>
+    <button mat-fab color="primary" (click)="ask()" [disabled]="!question.trim() || asking()">
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>

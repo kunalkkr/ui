@@ -1,0 +1,27 @@
+<div class="region-content">
+  <div class="charts-row">
+    <mat-card class="chart-card">
+      <h3 class="chart-title">Cost by Region</h3>
+      <canvas baseChart [datasets]="barData.datasets" [labels]="barData.labels" [options]="barOptions" type="bar"></canvas>
+    </mat-card>
+    <mat-card class="chart-card">
+      <h3 class="chart-title">Region Distribution</h3>
+      <canvas baseChart [datasets]="pieData.datasets" [labels]="pieData.labels" [options]="pieOptions" type="doughnut"></canvas>
+    </mat-card>
+  </div>
+  <div class="region-list">
+    @for (item of regions(); track item.region) {
+      <div class="region-item">
+        <div class="region-item__name">{{ item.region }}</div>
+        <div class="region-item__bar">
+          <div class="region-item__fill" [style.width.%]="item.percentage"></div>
+        </div>
+        <div class="region-item__cost">{{ item.totalCost | currencyFormat }}</div>
+        <div class="region-item__pct">{{ item.percentage | number:'1.1-1' }}%</div>
+      </div>
+    }
+    @if (regions().length === 0) {
+      <div class="empty-state">No region data available for this date range.</div>
+    }
+  </div>
+</div>

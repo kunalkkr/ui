@@ -1,0 +1,47 @@
+<div class="p-4">
+  @if (incidents().length === 0) {
+    <p class="empty-text">No incidents recorded for this agent.</p>
+  } @else {
+    <mat-accordion>
+      @for (incident of incidents(); track incident.oid) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <vy-status-badge [status]="incident.severity.toUpperCase()" />
+              <span class="incident-type">{{ incident.incidentType }}</span>
+              <span class="incident-service">{{ incident.serviceName }}</span>
+            </mat-panel-title>
+            <mat-panel-description>
+              {{ incident.detectedAt | date:'short' }}
+              @if (!incident.resolved) {
+                <span class="unresolved-badge">OPEN</span>
+              }
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="incident-detail">
+            <div class="detail-section">
+              <h4>Root Cause Analysis</h4>
+              <p class="analysis-text">{{ incident.llmAnalysis || 'Analysis not available' }}</p>
+            </div>
+
+            @if (incident.llmFix) {
+              <div class="detail-section">
+                <h4>Suggested Fix</h4>
+                <pre class="fix-code">{{ incident.llmFix }}</pre>
+              </div>
+            }
+
+            @if (!incident.resolved) {
+              <div class="detail-actions">
+                <button mat-flat-button color="primary" (click)="resolve(incident.oid)">
+                  <mat-icon>check_circle</mat-icon> Mark Resolved
+                </button>
+              </div>
+            }
+          </div>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+</div>

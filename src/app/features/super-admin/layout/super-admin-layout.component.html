@@ -1,0 +1,119 @@
+<div class="sa-layout">
+  <aside class="sa-sidebar" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
+    <div class="sa-sidebar__brand">
+      <span class="sa-sidebar__logo">V</span>
+      @if (!collapsed()) {
+        <div class="sa-sidebar__brand-text">
+          <span class="sa-sidebar__title">Vyomira</span>
+          <span class="sa-sidebar__subtitle">Platform Admin</span>
+        </div>
+      }
+    </div>
+
+    <nav class="sa-sidebar__nav">
+      @for (section of visibleSections; track section.label) {
+        <div class="sa-sidebar__section">
+          @if (!collapsed()) {
+            <div class="sa-sidebar__section-label">{{ section.label }}</div>
+          } @else {
+            <div class="sa-sidebar__section-divider"></div>
+          }
+          @for (item of section.items; track item.route) {
+            <a
+              class="sa-sidebar__item"
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              [matTooltip]="collapsed() ? item.label : ''"
+              matTooltipPosition="right"
+              (click)="closeMobileMenu()"
+            >
+              <mat-icon>{{ item.icon }}</mat-icon>
+              @if (!collapsed()) {
+                <span class="sa-sidebar__item-label">{{ item.label }}</span>
+                @if (item.badge) {
+                  <span class="sa-sidebar__item-badge">{{ item.badge }}</span>
+                }
+              }
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="sa-sidebar__footer">
+      @if (!collapsed()) {
+        <button class="sa-sidebar__cmdk" (click)="openCmdk()">
+          <mat-icon>search</mat-icon>
+          <span>Jump to…</span>
+          <kbd>⌘K</kbd>
+        </button>
+      } @else {
+        <button mat-icon-button (click)="openCmdk()" matTooltip="Jump to… (⌘K)" matTooltipPosition="right">
+          <mat-icon>search</mat-icon>
+        </button>
+      }
+    </div>
+  </aside>
+
+  @if (mobileOpen()) {
+    <div class="sa-layout__backdrop" (click)="closeMobileMenu()"></div>
+  }
+
+  <div class="sa-layout__main" [style.margin-left]="mainMargin()">
+    <header class="sa-header">
+      <button class="sa-header__toggle" mat-icon-button (click)="toggleSidebar()" matTooltip="Toggle sidebar">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <div class="sa-header__search" (click)="openCmdk()">
+        <mat-icon>search</mat-icon>
+        <span>Search tenants, licenses, actions…</span>
+        <kbd>⌘K</kbd>
+      </div>
+
+      <span class="sa-header__spacer"></span>
+
+      @if (impersonating) {
+        <div class="sa-header__impersonation" role="status">
+          <mat-icon>visibility</mat-icon>
+          <span>Viewing as</span>
+          <strong>{{ impersonatingTenantId }}</strong>
+          <button mat-button color="warn" (click)="exitImpersonation()">Exit</button>
+        </div>
+      }
+
+      <div class="sa-header__user">
+        <span class="sa-header__role-badge" [matTooltip]="'Super-admin role'">{{ saRoleLabel }}</span>
+        <button class="sa-header__avatar" [matMenuTriggerFor]="userMenu" matTooltip="Account">
+          <span>{{ userInitials }}</span>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <div class="sa-user-menu__info" mat-menu-item disabled>
+            <strong>{{ userEmail }}</strong>
+            <small>{{ saRoleLabel }}</small>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item routerLink="/superadmin/profile">
+            <mat-icon>person</mat-icon> Profile
+          </button>
+          <button mat-menu-item routerLink="/superadmin/profile" fragment="password">
+            <mat-icon>lock</mat-icon> Change password
+          </button>
+          <button mat-menu-item routerLink="/superadmin/profile" fragment="mfa">
+            <mat-icon>security</mat-icon> Two-factor auth
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon> Sign out
+          </button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <main class="sa-layout__content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <vy-command-palette />
+</div>

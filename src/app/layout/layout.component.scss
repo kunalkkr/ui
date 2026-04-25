@@ -1,0 +1,76 @@
+.vy-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--vy-bg-primary);
+  flex-wrap: wrap;
+  /* Offset applied to sidebar + header when the impersonation banner is visible */
+  --banner-h: 0px;
+}
+.vy-layout--impersonating { --banner-h: 40px; }
+
+/* ─── Impersonation banner (fixed at the very top, above sidebar + header) ─── */
+.vy-impersonation-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 40px;
+  z-index: 1002;             /* higher than sidebar (1000) + header (999) */
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 24px;
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--vy-warning);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+  font-size: 13px;
+}
+.vy-impersonation-banner mat-icon { font-size: 18px; height: 18px; width: 18px; }
+.vy-impersonation-banner strong { font-family: monospace; }
+.vy-impersonation-banner button { margin-left: auto !important; }
+
+/* ─── License banner (between header and content) ─── */
+.vy-license-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid transparent;
+  font-size: 13px;
+}
+.vy-license-banner__text { flex: 1; }
+.vy-license-banner mat-icon { font-size: 18px; height: 18px; width: 18px; }
+.vy-license-banner--warn { background: rgba(245,158,11,0.10); color: var(--vy-warning); border-bottom-color: rgba(245,158,11,0.3); }
+.vy-license-banner--danger { background: rgba(239,68,68,0.10); color: var(--vy-error); border-bottom-color: rgba(239,68,68,0.3); }
+
+/* ─── Main column ─── */
+.vy-layout__main {
+  flex: 1;
+  margin-left: var(--vy-sidebar-width);
+  transition: margin-left 0.3s ease;
+  display: flex; flex-direction: column;
+  min-height: 100vh;
+}
+.vy-layout__main.sidebar-collapsed { margin-left: var(--vy-sidebar-collapsed-width); }
+
+.vy-layout__content {
+  padding: 20px 24px;
+  /* Push content below the (banner + header) stack */
+  margin-top: calc(var(--vy-header-height) + var(--banner-h));
+  flex: 1;
+}
+
+.vy-layout__backdrop { display: none; }
+
+/* ─── Mobile ─── */
+@media (max-width: 768px) {
+  .vy-layout__main { margin-left: 0; }
+  .vy-layout__main.sidebar-collapsed { margin-left: 0; }
+  .vy-layout__content { padding: 14px 16px; }
+  .vy-layout__backdrop {
+    display: block;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+  }
+  .vy-impersonation-banner {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .vy-impersonation-banner strong { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 480px) { .vy-layout__content { padding: 12px; } }

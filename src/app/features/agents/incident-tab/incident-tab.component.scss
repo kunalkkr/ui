@@ -1,0 +1,74 @@
+.empty-text { color: var(--vy-text-muted); padding: 24px 0; }
+
+mat-expansion-panel {
+  background: var(--vy-bg-surface) !important;
+  border: 1px solid var(--vy-border);
+  margin-bottom: 8px !important;
+  border-radius: var(--vy-radius-sm) !important;
+}
+
+mat-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.incident-type {
+  font-weight: 600;
+  color: var(--vy-text-primary);
+  font-size: 0.85rem;
+}
+
+.incident-service {
+  color: var(--vy-text-secondary);
+  font-size: 0.8rem;
+}
+
+.unresolved-badge {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--vy-error);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.incident-detail {
+  padding: 8px 0;
+}
+
+.detail-section {
+  margin-bottom: 16px;
+  h4 {
+    color: var(--vy-text-secondary);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+}
+
+.analysis-text {
+  color: var(--vy-text-primary);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+.fix-code {
+  background: var(--vy-bg-primary);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 16px;
+  color: var(--vy-success);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-x: auto;
+}
+
+.detail-actions {
+  padding-top: 8px;
+  border-top: 1px solid var(--vy-border);
+}

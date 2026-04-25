@@ -1,0 +1,26 @@
+.dd { padding: 20px 24px 16px; min-width: min(480px, calc(100vw - 32px)); max-width: 560px; }
+.dd__head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.dd__head mat-icon {
+  height: 36px; width: 36px; border-radius: 8px;
+  background: rgba(99,102,241,0.14); color: var(--vy-primary);
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+}
+.dd__title { margin: 0 0 2px; font-size: 16px; font-weight: 600; color: var(--vy-text-primary); }
+.dd__sub { margin: 0; font-size: 12px; color: var(--vy-text-secondary); }
+.dd__body { display: flex; flex-direction: column; gap: 14px; }
+.dd__field { display: flex; flex-direction: column; gap: 4px; }
+.dd__field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vy-text-muted); font-weight: 600; }
+.dd__opt { text-transform: none; letter-spacing: 0; color: var(--vy-text-muted); font-weight: 400; }
+.dd__field input, .dd__field textarea {
+  width: 100%; background: var(--vy-bg-elevated); border: 1px solid var(--vy-border);
+  border-radius: 8px; padding: 9px 10px;
+  color: var(--vy-text-primary); font: inherit;
+  outline: 0; transition: border-color var(--vy-transition);
+}
+.dd__field input:focus, .dd__field textarea:focus { border-color: var(--vy-primary); }
+.dd__pct { position: relative; }
+.dd__pct input { padding-right: 26px; }
+.dd__pct-suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--vy-text-muted); }
+.dd__hint { font-size: 11px; color: var(--vy-text-muted); }
+.dd__err { font-size: 11px; color: var(--vy-error); }
+.dd__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }

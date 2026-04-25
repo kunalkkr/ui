@@ -1,0 +1,87 @@
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.full-width { width: 100%; }
+
+.cursor-pointer { cursor: pointer; }
+
+/* ── Dense rows ── Material's default is 52px which feels airy for this kind
+ * of table (status + label + hostname + runtime + env/role/version). Tighten
+ * to 44px rows and 10/14px cell padding so the list reads like a dense
+ * operations table rather than a spaced-out data grid. */
+.table-container ::ng-deep .mat-mdc-header-row { height: 40px; }
+.table-container ::ng-deep .mat-mdc-row { height: 44px; }
+.table-container ::ng-deep .mat-mdc-header-cell,
+.table-container ::ng-deep .mat-mdc-cell {
+  padding: 8px 14px;
+  font-size: 12.5px;
+}
+.table-container ::ng-deep .mat-mdc-header-cell {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--vy-text-secondary);
+  background: var(--vy-bg-elevated);
+}
+
+tr.mat-mdc-row:hover {
+  background: var(--vy-bg-elevated);
+}
+
+.stat-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vy-text-primary);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--vy-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &.online .stat-value { color: var(--vy-success); }
+  &.warning .stat-value { color: var(--vy-warning); }
+}
+
+.filter-field {
+  width: 180px;
+}
+
+.env-badge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--vy-bg-elevated);
+  color: var(--vy-text-secondary);
+}
+
+.outdated-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  color: var(--vy-warning);
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    table { min-width: 700px; }
+  }
+}

@@ -1,0 +1,28 @@
+.desc { color: var(--vy-text-secondary); font-size: 0.85rem; margin-bottom: 16px; }
+.w-full { width: 100%; }
+.mb-2 { margin-bottom: 8px; }
+
+.result-card {
+  text-align: center;
+  padding: 24px 0;
+
+  .result-icon mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: var(--vy-success);
+  }
+
+  .result-text {
+    color: var(--vy-text-primary);
+    font-size: 1rem;
+    margin-top: 12px;
+    strong { color: var(--vy-primary); }
+  }
+
+  .result-filter {
+    color: var(--vy-text-muted);
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+}

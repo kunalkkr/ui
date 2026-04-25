@@ -1,0 +1,99 @@
+<div class="p-4">
+  <!-- Zombie Processes Section -->
+  <h3 class="section-title">
+    <mat-icon>bug_report</mat-icon> Zombie Processes
+    <span class="section-count">{{ zombies().length }}</span>
+  </h3>
+  <p class="section-desc">Processes using >5% RAM with ~0% CPU for over 72 hours — burning money doing nothing.</p>
+
+  @if (zombies().length === 0) {
+    <p class="empty-text">No zombie processes detected.</p>
+  } @else {
+    <div class="table-container mb-8">
+      <table mat-table [dataSource]="zombies()" class="full-width">
+        <ng-container matColumnDef="processName">
+          <th mat-header-cell *matHeaderCellDef>Process</th>
+          <td mat-cell *matCellDef="let row" class="font-mono">{{ row.processName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="pid">
+          <th mat-header-cell *matHeaderCellDef>PID</th>
+          <td mat-cell *matCellDef="let row">{{ row.pid }}</td>
+        </ng-container>
+        <ng-container matColumnDef="cpuPercent">
+          <th mat-header-cell *matHeaderCellDef>CPU %</th>
+          <td mat-cell *matCellDef="let row" class="text-muted">{{ row.cpuPercent | number:'1.1-1' }}%</td>
+        </ng-container>
+        <ng-container matColumnDef="ramPercent">
+          <th mat-header-cell *matHeaderCellDef>RAM %</th>
+          <td mat-cell *matCellDef="let row" class="text-error">{{ row.ramPercent | number:'1.1-1' }}%</td>
+        </ng-container>
+        <ng-container matColumnDef="ramMb">
+          <th mat-header-cell *matHeaderCellDef>RAM (MB)</th>
+          <td mat-cell *matCellDef="let row">{{ row.ramMb | number:'1.0-0' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="uptimeHours">
+          <th mat-header-cell *matHeaderCellDef>Uptime</th>
+          <td mat-cell *matCellDef="let row">{{ row.uptimeHours | number:'1.0-0' }}h</td>
+        </ng-container>
+        <ng-container matColumnDef="userName">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let row">{{ row.userName || '-' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="zombieColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: zombieColumns;"></tr>
+      </table>
+    </div>
+  }
+
+  <!-- Filesystem Alerts Section -->
+  <h3 class="section-title">
+    <mat-icon>folder_off</mat-icon> Filesystem Alerts
+    <span class="section-count">{{ fsAlerts().length }}</span>
+  </h3>
+  <p class="section-desc">Orphaned volumes and log files growing out of control.</p>
+
+  @if (fsAlerts().length === 0) {
+    <p class="empty-text">No filesystem alerts.</p>
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="fsAlerts()" class="full-width">
+        <ng-container matColumnDef="reportType">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row">
+            <span [class]="'type-badge type-' + row.reportType.toLowerCase()">{{ row.reportType }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="path">
+          <th mat-header-cell *matHeaderCellDef>Path</th>
+          <td mat-cell *matCellDef="let row" class="font-mono text-sm">{{ row.path }}</td>
+        </ng-container>
+        <ng-container matColumnDef="sizeBytes">
+          <th mat-header-cell *matHeaderCellDef>Size</th>
+          <td mat-cell *matCellDef="let row">{{ formatSize(row.sizeBytes) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="growthRateMbPerDay">
+          <th mat-header-cell *matHeaderCellDef>Growth/Day</th>
+          <td mat-cell *matCellDef="let row" [class.text-error]="row.growthRateMbPerDay > 1000">
+            {{ row.growthRateMbPerDay ? (row.growthRateMbPerDay | number:'1.0-0') + ' MB' : '-' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="daysInactive">
+          <th mat-header-cell *matHeaderCellDef>Days Inactive</th>
+          <td mat-cell *matCellDef="let row">{{ row.daysInactive ?? '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="recommendation">
+          <th mat-header-cell *matHeaderCellDef>Recommendation</th>
+          <td mat-cell *matCellDef="let row"><span class="rec-badge">{{ row.recommendation || '-' }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-stroked-button (click)="resolveAlert(row.oid)"><mat-icon>check</mat-icon> Resolve</button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="fsColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: fsColumns;"></tr>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,38 @@
+<vy-page-header title="Billing" subtitle="Cloud spending analysis and forecasting" />
+
+@if (forecast()) {
+  <div class="kpi-grid">
+    <vy-kpi-card icon="payments" [value]="(forecast()!.currentMonthSpend | currencyFormat)" label="Current Month" color="var(--vy-primary)" />
+    <vy-kpi-card icon="trending_up" [value]="(forecast()!.projectedMonthEnd | currencyFormat)" label="Month-End Projection" color="var(--vy-secondary)" />
+  </div>
+}
+
+<div class="date-range-row">
+  <mat-form-field appearance="outline">
+    <mat-label>Start date</mat-label>
+    <input matInput [matDatepicker]="startPicker" [ngModel]="startDate()" (dateChange)="onStartDateChange($event.value!)">
+    <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+    <mat-datepicker #startPicker />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>End date</mat-label>
+    <input matInput [matDatepicker]="endPicker" [ngModel]="endDate()" (dateChange)="onEndDateChange($event.value!)">
+    <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+    <mat-datepicker #endPicker />
+  </mat-form-field>
+</div>
+
+<mat-tab-group>
+  <mat-tab label="History">
+    <vy-billing-history [start]="startStr()" [end]="endStr()" />
+  </mat-tab>
+  <mat-tab label="Breakdown">
+    <vy-billing-breakdown [start]="startStr()" [end]="endStr()" />
+  </mat-tab>
+  <mat-tab label="By Region">
+    <vy-billing-region [start]="startStr()" [end]="endStr()" />
+  </mat-tab>
+  <mat-tab label="Usage">
+    <vy-billing-usage [start]="startStr()" [end]="endStr()" />
+  </mat-tab>
+</mat-tab-group>

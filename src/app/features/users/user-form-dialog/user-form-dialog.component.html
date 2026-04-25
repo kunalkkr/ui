@@ -1,0 +1,62 @@
+<h2 mat-dialog-title>{{ data.mode === 'create' ? 'Create User' : 'Edit User' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-content">
+    @if (data.mode === 'create') {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password" type="password">
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roleOptions; track role.code) {
+          <mat-option [value]="role.code">{{ role.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <h3 class="section-title">Permissions</h3>
+    <mat-accordion>
+      @for (module of modules(); track module.module.code) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ module.module.name }}</mat-panel-title>
+            <mat-panel-description>{{ getSelectedCount(module) }} selected</mat-panel-description>
+          </mat-expansion-panel-header>
+          @for (item of module.items; track item.code) {
+            <mat-checkbox
+              [checked]="selectedPermissions().has(item.code)"
+              (change)="togglePermission(item.code, $event.checked)">
+              {{ item.name }}
+            </mat-checkbox>
+          }
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+
+    <h3 class="section-title">Cloud Account Access</h3>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Cloud Accounts</mat-label>
+      <mat-select formControlName="cloudAccountIds" multiple>
+        @for (account of cloudAccounts(); track account.oid) {
+          <mat-option [value]="account.oid">{{ account.accountName }} ({{ account.providerName }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="submitting()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      {{ data.mode === 'create' ? 'Create' : 'Save' }}
+    }
+  </button>
+</mat-dialog-actions>

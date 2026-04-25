@@ -1,0 +1,31 @@
+<div class="fb">
+  @if (showSearch()) {
+    <div class="fb__search">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [ngModel]="search()"
+        (ngModelChange)="searchChange.emit($event)"
+        [placeholder]="placeholder()"
+      />
+      @if (search()) {
+        <button mat-icon-button (click)="searchChange.emit('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+  }
+  <div class="fb__chips">
+    @for (c of chips(); track c.id) {
+      <button
+        class="fb__chip"
+        [class.active]="selected() === c.id"
+        (click)="selectedChange.emit(c.id)"
+      >
+        {{ c.label }}
+        @if (c.count != null) { <span class="fb__count">{{ c.count }}</span> }
+      </button>
+    }
+  </div>
+  <ng-content></ng-content>
+</div>

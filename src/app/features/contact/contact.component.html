@@ -1,0 +1,78 @@
+<div class="ct">
+  <vy-page-header
+    [title]="title()"
+    subtitle="Our team will reach out within one business day."
+  ></vy-page-header>
+
+  <div class="ct__grid">
+    <div class="ct__form-card">
+      <form (submit)="submit($event)">
+        <mat-form-field appearance="outline" class="ct__full">
+          <mat-label>What can we help with?</mat-label>
+          <mat-select [(ngModel)]="topic" name="topic">
+            <mat-option value="trial">Start a 14-day trial</mat-option>
+            <mat-option value="upgrade">Upgrade my plan</mat-option>
+            <mat-option value="enterprise">Enterprise quote</mat-option>
+            <mat-option value="license">License question</mat-option>
+            <mat-option value="billing">Billing question</mat-option>
+            <mat-option value="compliance">Compliance documents (SOC 2 / ISO)</mat-option>
+            <mat-option value="suspended">My account is suspended</mat-option>
+            <mat-option value="general">Something else</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="ct__row">
+          <mat-form-field appearance="outline" class="ct__half">
+            <mat-label>Your name</mat-label>
+            <input matInput [(ngModel)]="name" name="name" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ct__half">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" [(ngModel)]="email" name="email" required />
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="ct__full">
+          <mat-label>Company</mat-label>
+          <input matInput [(ngModel)]="company" name="company" />
+        </mat-form-field>
+
+        @if (topic === 'upgrade') {
+          <mat-form-field appearance="outline" class="ct__full">
+            <mat-label>Preferred tier</mat-label>
+            <mat-select [(ngModel)]="tier" name="tier">
+              <mat-option value="STARTER">Starter</mat-option>
+              <mat-option value="GROWTH">Growth</mat-option>
+              <mat-option value="ENTERPRISE">Enterprise</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="ct__full">
+          <mat-label>Message</mat-label>
+          <textarea matInput rows="5" [(ngModel)]="message" name="message" [placeholder]="placeholder()"></textarea>
+        </mat-form-field>
+
+        <div class="ct__actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+            @if (submitting()) { Sending… } @else { Send message }
+          </button>
+          <a mat-button routerLink="/dashboard">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="ct__info">
+      <h3>Other ways to reach us</h3>
+      <ul>
+        <li><mat-icon>mail</mat-icon><a href="mailto:support&#64;vyomira.io">support&#64;vyomira.io</a></li>
+        <li><mat-icon>phone</mat-icon>Available after sign-up</li>
+        <li><mat-icon>schedule</mat-icon>Response within 1 business day</li>
+      </ul>
+      <div class="ct__status">
+        <div class="ct__status-dot"></div>
+        <span>All systems operational</span>
+      </div>
+    </aside>
+  </div>
+</div>

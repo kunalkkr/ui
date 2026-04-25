@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>Trigger Security Scan</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Cloud Account</mat-label>
+    <mat-select [(value)]="selectedAccountId">
+      @for (account of accounts(); track account.oid) {
+        <mat-option [value]="account.oid">{{ account.accountName }} ({{ account.providerName }})</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="!selectedAccountId || submitting()" (click)="onScan()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Start Scan
+    }
+  </button>
+</mat-dialog-actions>

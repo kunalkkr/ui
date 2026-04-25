@@ -1,0 +1,17 @@
+:host { display: block; }
+
+.cf { display: flex; flex-direction: column; gap: 4px; }
+.cf__label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vy-text-muted); font-weight: 600; }
+.cf__body {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 6px 6px 12px;
+  background: var(--vy-bg-elevated);
+  border: 1px solid var(--vy-border);
+  border-radius: 8px;
+}
+.cf__body code {
+  flex: 1; font-family: monospace; font-size: 12px;
+  color: var(--vy-text-secondary);
+  word-break: break-all;
+}
+.cf--mono .cf__body code { font-size: 11px; }

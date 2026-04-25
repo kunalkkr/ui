@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>Connect Cloud Account</h2>
+<mat-dialog-content>
+  <mat-stepper linear #stepper>
+    <mat-step [stepControl]="providerForm">
+      <ng-template matStepLabel>Provider</ng-template>
+      <form [formGroup]="providerForm" class="step-content">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Account Name</mat-label>
+          <input matInput formControlName="accountName">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Provider</mat-label>
+          <mat-select formControlName="provider" (selectionChange)="onProviderChange()">
+            <mat-option value="AWS">Amazon Web Services</mat-option>
+            <mat-option value="AZURE">Microsoft Azure</mat-option>
+            <mat-option value="GCP">Google Cloud Platform</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Region</mat-label>
+          <input matInput formControlName="region" placeholder="e.g. us-east-1">
+        </mat-form-field>
+        <div class="step-actions">
+          <button mat-flat-button color="primary" matStepperNext [disabled]="providerForm.invalid">Next</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step [stepControl]="credentialsForm">
+      <ng-template matStepLabel>Credentials</ng-template>
+      <form [formGroup]="credentialsForm" class="step-content">
+        @if (providerForm.get('provider')?.value === 'AWS') {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Role ARN</mat-label>
+            <input matInput formControlName="roleArn" placeholder="arn:aws:iam::123456789012:role/VyomiraRole">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Access Key ID (optional)</mat-label>
+            <input matInput formControlName="accessKeyId">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Secret Access Key (optional)</mat-label>
+            <input matInput formControlName="secretAccessKey" type="password">
+          </mat-form-field>
+        }
+        @if (providerForm.get('provider')?.value === 'AZURE') {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tenant ID</mat-label>
+            <input matInput formControlName="tenantIdAzure">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Client ID</mat-label>
+            <input matInput formControlName="clientId">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Client Secret</mat-label>
+            <input matInput formControlName="clientSecret" type="password">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Subscription ID</mat-label>
+            <input matInput formControlName="subscriptionId">
+          </mat-form-field>
+        }
+        @if (providerForm.get('provider')?.value === 'GCP') {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Service Account JSON Key</mat-label>
+            <textarea matInput formControlName="serviceAccountJson" rows="6" placeholder='Paste JSON key content'></textarea>
+          </mat-form-field>
+        }
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-flat-button color="primary" (click)="onConnect()" [disabled]="submitting()">
+            @if (submitting()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              Connect
+            }
+          </button>
+        </div>
+      </form>
+    </mat-step>
+  </mat-stepper>
+</mat-dialog-content>

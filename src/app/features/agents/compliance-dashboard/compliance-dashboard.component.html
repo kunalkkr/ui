@@ -1,0 +1,103 @@
+<vy-page-header title="Compliance" subtitle="CISO-ready compliance scoring and audit reports">
+  <button mat-stroked-button
+          [disabled]="triggeringScanAll()"
+          (click)="triggerScanAll()"
+          matTooltip="Queue a compliance scan on every online agent in the tenant">
+    <ng-container>
+      @if (triggeringScanAll()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        <span>Queueing…</span>
+      } @else {
+        <mat-icon>refresh</mat-icon>
+        <span>Scan All Agents</span>
+      }
+    </ng-container>
+  </button>
+  <button mat-flat-button color="primary"
+          (click)="generateReport()"
+          [disabled]="generating()">
+    <mat-icon>picture_as_pdf</mat-icon>
+    {{ generating() ? 'Generating...' : 'Generate PDF Report' }}
+  </button>
+</vy-page-header>
+
+<div class="flex gap-4 mb-6 flex-wrap items-end">
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Framework</mat-label>
+    <mat-select [(ngModel)]="selectedFramework" (selectionChange)="onFrameworkChange()">
+      @for (fw of frameworks; track fw.value) {
+        <mat-option [value]="fw.value">{{ fw.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<!-- ============= GAUGE + SEVERITY BREAKDOWN ROW ============= -->
+@if (gauge(); as g) {
+  <div class="top-row">
+    <div class="gauge-card">
+      <div class="gauge-score">
+        <span class="score-value">{{ g.averageScore | number:'1.1-1' }}%</span>
+        <span class="score-grade grade-{{ g.grade.toLowerCase() }}">{{ g.grade }}</span>
+      </div>
+      <div class="gauge-meta">
+        <span>{{ g.framework }}</span>
+        <span>{{ g.totalAgentsScanned }} agents scanned</span>
+      </div>
+    </div>
+
+    <vy-severity-breakdown
+      [criticalFailed]="criticalFailed()"
+      [highFailed]="highFailed()"
+      [mediumFailed]="mediumFailed()"
+      [lowFailed]="lowFailed()" />
+  </div>
+}
+
+@if (!gauge() && !loading()) {
+  <vy-empty-state icon="security"
+                  title="No compliance data"
+                  message="No agents have completed compliance scans yet. The first scan runs automatically after an agent is registered." />
+}
+
+<!-- ============= TOP FAILURES TABLE ============= -->
+@if (failures().length > 0) {
+  <div class="section-header">
+    <h2>Top Failed Checks</h2>
+    <span class="sub">{{ failures().length }} failures · showing top 10 by severity</span>
+  </div>
+  <div class="table-container">
+    <table mat-table [dataSource]="topFailures()" class="full-width">
+      <ng-container matColumnDef="severity">
+        <th mat-header-cell *matHeaderCellDef class="col-severity">Severity</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="sev-pill sev-{{ row.severity }}">{{ row.severity }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="checkId">
+        <th mat-header-cell *matHeaderCellDef class="col-id">Check ID</th>
+        <td mat-cell *matCellDef="let row">
+          <code>{{ row.checkId }}</code>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="checkName">
+        <th mat-header-cell *matHeaderCellDef>Check</th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.detail || ''">
+          {{ row.checkName }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="remediation">
+        <th mat-header-cell *matHeaderCellDef>Remediation Guidance</th>
+        <td mat-cell *matCellDef="let row" class="remediation-cell">
+          {{ row.remediation || '—' }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="failuresColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: failuresColumns;"></tr>
+    </table>
+  </div>
+}

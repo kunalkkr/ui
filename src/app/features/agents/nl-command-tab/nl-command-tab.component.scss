@@ -1,0 +1,136 @@
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 500px;
+  padding: 16px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--vy-text-secondary);
+
+  .welcome-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: var(--vy-primary);
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    color: var(--vy-text-primary);
+    margin-bottom: 8px;
+  }
+
+  p {
+    max-width: 400px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.example {
+  background: var(--vy-bg-elevated);
+  border: 1px solid var(--vy-border);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  color: var(--vy-primary);
+  cursor: pointer;
+  transition: var(--vy-transition);
+
+  &:hover {
+    background: var(--vy-primary);
+    color: white;
+    border-color: var(--vy-primary);
+  }
+}
+
+.message {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--vy-radius-sm);
+
+  .message-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vy-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  }
+
+  p { color: var(--vy-text-primary); line-height: 1.5; margin: 0; }
+
+  &.message-question {
+    background: var(--vy-bg-elevated);
+    border: 1px solid var(--vy-border);
+  }
+
+  &.message-commands {
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+  }
+
+  &.message-summary {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  &.message-loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--vy-text-muted);
+    font-size: 0.85rem;
+  }
+}
+
+.command-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.command-chip {
+  background: var(--vy-bg-primary);
+  border: 1px solid var(--vy-border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--vy-secondary);
+}
+
+.summary-text {
+  white-space: pre-wrap;
+}
+
+.chat-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vy-border);
+
+  .input-field { flex: 1; }
+}

@@ -1,0 +1,105 @@
+.cl__aggregation {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: rgba(14, 165, 233, 0.06);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--vy-text-secondary);
+}
+.cl__aggregation mat-icon { color: var(--vy-info); font-size: 18px; height: 18px; width: 18px; flex-shrink: 0; margin-top: 2px; }
+.cl__aggregation strong { color: var(--vy-text-primary); }
+
+.cl__upsell {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  margin-top: 16px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.08), var(--vy-bg-surface));
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 12px;
+}
+.cl__upsell-icon { font-size: 22px; flex-shrink: 0; }
+.cl__upsell-body { flex: 1; }
+.cl__upsell-title { font-size: 13px; font-weight: 600; color: var(--vy-text-primary); }
+.cl__upsell-sub { font-size: 12px; color: var(--vy-text-secondary); margin-top: 4px; }
+
+// ─── Desktop table ───
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.full-width { width: 100%; }
+.actions-cell { display: flex; align-items: center; gap: 4px; }
+.delete-btn { color: var(--vy-text-muted); &:hover { color: var(--vy-error); } }
+
+// ─── Mobile card list ───
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.list-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.list-card__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vy-text-primary);
+  margin-bottom: 6px;
+}
+
+.list-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 10px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--vy-text-secondary);
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: var(--vy-text-muted);
+    }
+  }
+}
+
+.list-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-top: 1px solid var(--vy-border);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+
+// ─── Visibility toggles ───
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: flex; }
+  .desktop-only { display: none; }
+}

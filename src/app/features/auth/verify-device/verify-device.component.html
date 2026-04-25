@@ -1,0 +1,45 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-logo">V</span>
+      <h1 class="auth-title">New Device Detected</h1>
+      <p class="auth-subtitle">We sent a verification code to</p>
+      <p class="auth-email">{{ email }}</p>
+      <p class="auth-hint">For your security, please verify this device before continuing.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Verification Code</mat-label>
+        <input matInput formControlName="otp" maxlength="6" placeholder="000000" autocomplete="one-time-code"
+               style="text-align: center; font-size: 24px; letter-spacing: 8px;">
+        @if (form.get('otp')?.hasError('required') && form.get('otp')?.touched) {
+          <mat-error>Code is required</mat-error>
+        }
+        @if (form.get('otp')?.hasError('pattern') && form.get('otp')?.touched) {
+          <mat-error>Enter a valid 6-digit code</mat-error>
+        }
+      </mat-form-field>
+      <button mat-flat-button color="primary" class="full-width auth-submit" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Verify Device
+        }
+      </button>
+    </form>
+    <div class="resend-section">
+      <p class="resend-text">Didn't receive the code?</p>
+      @if (countdown() > 0) {
+        <p class="resend-countdown">Resend in {{ countdown() }}s</p>
+      } @else {
+        <button mat-button color="primary" (click)="onResend()" [disabled]="resending()">
+          @if (resending()) {
+            Sending...
+          } @else {
+            Resend Code
+          }
+        </button>
+      }
+    </div>
+  </mat-card>
+</div>

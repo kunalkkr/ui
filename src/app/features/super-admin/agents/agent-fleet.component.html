@@ -1,0 +1,95 @@
+<div class="af">
+  <div class="af__top">
+    <vy-page-header title="Agent Fleet" subtitle="Every agent across every tenant on the platform."></vy-page-header>
+    <div class="af__top-actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="af__filters">
+    <mat-form-field appearance="outline" class="af__filter">
+      <mat-label>Filter by tenant ID</mat-label>
+      <input matInput [(ngModel)]="tenantFilter" (keyup.enter)="applyFilter()" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" (click)="applyFilter()">
+      <mat-icon>filter_alt</mat-icon>
+      Apply
+    </button>
+    @if (tenantFilter) {
+      <button mat-button (click)="tenantFilter=''; applyFilter()">Clear</button>
+    }
+    <span class="af__count">{{ totalElements() }} agents</span>
+  </div>
+
+  @if (loading()) {
+    <div class="af__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading fleet…</span>
+    </div>
+  } @else if (agents().length === 0) {
+    <vy-empty-state
+      icon="smart_toy"
+      title="No agents"
+      message="No agents match this filter. When tenants register agents they will show up here."
+    ></vy-empty-state>
+  } @else {
+    <div class="af__split">
+      <div class="af__table">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Hostname</th>
+              <th>Tenant</th>
+              <th>Status</th>
+              <th>Last heartbeat</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of agents(); track a.oid) {
+              <tr (click)="selectAgent(a)" [class.active]="selected() === a">
+                <td><strong>{{ a.label || '—' }}</strong></td>
+                <td class="af__mono">{{ a.hostname || '—' }}</td>
+                <td class="af__muted">{{ a.tenantName || a.tenantId || '—' }}</td>
+                <td>
+                  <span class="chip" [class]="statusOf(a).class">
+                    <span class="chip__dot"></span>{{ statusOf(a).label }}
+                  </span>
+                </td>
+                <td class="af__muted">{{ lastHeartbeat(a) | slice:0:16 }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (selected(); as a) {
+        <aside class="af__detail">
+          <div class="af__detail-head">
+            <h3>{{ a.label || 'Agent' }}</h3>
+            <button mat-icon-button (click)="selected.set(null)"><mat-icon>close</mat-icon></button>
+          </div>
+          <dl class="af__kv">
+            <div><dt>Agent ID</dt><dd class="af__mono">{{ a.oid }}</dd></div>
+            <div><dt>Hostname</dt><dd class="af__mono">{{ a.hostname }}</dd></div>
+            <div><dt>Tenant</dt><dd>{{ a.tenantName || a.tenantId }}</dd></div>
+            <div><dt>Runtime</dt><dd>{{ a.runtimeMode || '—' }}</dd></div>
+            <div><dt>Status</dt><dd><span class="chip" [class]="statusOf(a).class">{{ statusOf(a).label }}</span></dd></div>
+            <div><dt>Last heartbeat</dt><dd>{{ lastHeartbeat(a) }}</dd></div>
+          </dl>
+        </aside>
+      }
+    </div>
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      [pageIndex]="page"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  }
+</div>

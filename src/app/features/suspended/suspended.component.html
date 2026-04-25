@@ -1,0 +1,26 @@
+<div class="sus">
+  <div class="sus__brand">
+    <span class="sus__logo">V</span>
+    <span class="sus__brand-name">Vyomira</span>
+  </div>
+  <div class="sus__card">
+    <div class="sus__icon">⛔</div>
+    <h1>This account has been suspended</h1>
+    <p>
+      Your tenant has been suspended by an administrator. You cannot sign in until it's reactivated.
+      Your data is preserved — nothing has been deleted.
+    </p>
+    <dl class="sus__meta">
+      <div><dt>Account</dt><dd>{{ email() }}</dd></div>
+      <div><dt>Status</dt><dd class="sus__danger">SUSPENDED</dd></div>
+    </dl>
+    <div class="sus__actions">
+      <a mat-flat-button color="primary" routerLink="/contact" [queryParams]="{ topic: 'suspended' }">
+        <mat-icon>support_agent</mat-icon>
+        Contact support
+      </a>
+      <button mat-stroked-button (click)="backToLogin()">Back to sign in</button>
+    </div>
+    <p class="sus__note">Reactivation is typically resolved within one business day.</p>
+  </div>
+</div>

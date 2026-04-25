@@ -1,0 +1,230 @@
+@use '@angular/material' as mat;
+
+/* Tailwind CSS is loaded via PostCSS (.postcssrc.json), not via Sass */
+
+// Vyomira Dark Theme (default) - Material 3
+html {
+  color-scheme: dark;
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$violet-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// Vyomira Light Theme - Material 3
+html.light-theme {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$violet-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// CSS Custom Properties for Vyomira design tokens (dark)
+:root {
+  --vy-bg-primary: #0f172a;
+  --vy-bg-surface: #1e293b;
+  --vy-bg-elevated: #334155;
+  --vy-border: #334155;
+  --vy-primary: #6366f1;
+  --vy-primary-hover: #818cf8;
+  --vy-secondary: #06b6d4;
+  --vy-success: #10b981;
+  --vy-warning: #f59e0b;
+  --vy-error: #ef4444;
+  --vy-orange: #f97316;
+  --vy-info: #3b82f6;
+  --vy-text-primary: #f1f5f9;
+  --vy-text-secondary: #94a3b8;
+  --vy-text-muted: #64748b;
+  --vy-sidebar-width: 260px;
+  --vy-sidebar-collapsed-width: 64px;
+  --vy-header-height: 64px;
+  --vy-radius: 12px;
+  --vy-radius-sm: 8px;
+  --vy-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Light theme design tokens
+html.light-theme {
+  --vy-bg-primary: #f8fafc;
+  --vy-bg-surface: #ffffff;
+  --vy-bg-elevated: #f1f5f9;
+  --vy-border: #e2e8f0;
+  --vy-primary: #6366f1;
+  --vy-primary-hover: #4f46e5;
+  --vy-secondary: #0891b2;
+  --vy-success: #059669;
+  --vy-warning: #d97706;
+  --vy-error: #dc2626;
+  --vy-orange: #ea580c;
+  --vy-info: #2563eb;
+  --vy-text-primary: #0f172a;
+  --vy-text-secondary: #475569;
+  --vy-text-muted: #94a3b8;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: var(--vy-bg-primary);
+  color: var(--vy-text-primary);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+// Prevent overflow on mobile
+body {
+  overflow-x: hidden;
+}
+
+// Material overrides for dark theme
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--vy-bg-surface);
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--vy-bg-elevated);
+  --mdc-snackbar-supporting-text-color: var(--vy-text-primary);
+}
+
+.mat-mdc-table {
+  --mat-table-background-color: transparent;
+  --mat-table-header-headline-color: var(--vy-text-muted);
+  --mat-table-row-item-label-text-color: var(--vy-text-primary);
+}
+
+.mat-mdc-header-row {
+  background-color: rgba(99, 102, 241, 0.05);
+}
+
+html.light-theme .mat-mdc-header-row {
+  background-color: rgba(99, 102, 241, 0.08);
+}
+
+.mat-mdc-row {
+  transition: background-color var(--vy-transition);
+
+  &:hover {
+    background-color: rgba(99, 102, 241, 0.06);
+  }
+}
+
+html.light-theme .mat-mdc-row:hover {
+  background-color: rgba(99, 102, 241, 0.08);
+}
+
+.mat-mdc-paginator {
+  background-color: var(--vy-bg-surface);
+  border-top: 1px solid var(--vy-border);
+}
+
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: var(--vy-bg-surface);
+}
+
+.mat-mdc-form-field {
+  --mdc-filled-text-field-container-color: var(--vy-bg-elevated);
+}
+
+// Toast panel classes
+.vy-toast-success .mdc-snackbar__surface {
+  border-left: 4px solid var(--vy-success) !important;
+}
+
+.vy-toast-error .mdc-snackbar__surface {
+  border-left: 4px solid var(--vy-error) !important;
+}
+
+.vy-toast-warning .mdc-snackbar__surface {
+  border-left: 4px solid var(--vy-warning) !important;
+}
+
+.vy-toast-info .mdc-snackbar__surface {
+  border-left: 4px solid var(--vy-secondary) !important;
+}
+
+// Dialog backdrop — plain dim, no backdrop-filter
+// (backdrop-filter: blur() forces the browser to re-composite the entire
+// page behind every dialog → noticeable lag when opening modals)
+.cdk-overlay-dark-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+html.light-theme .cdk-overlay-dark-backdrop {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+// Scrollbar
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vy-bg-elevated);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vy-text-muted);
+}
+
+// ─── Mobile responsive: dialogs ───
+@media (max-width: 600px) {
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: calc(100vw - 32px) !important;
+    width: calc(100vw - 32px) !important;
+  }
+
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    border-radius: 12px !important;
+  }
+}
+
+// ─── Mobile responsive: paginator ───
+@media (max-width: 600px) {
+  .mat-mdc-paginator {
+    .mat-mdc-paginator-container {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 8px 4px;
+    }
+
+    .mat-mdc-paginator-range-label {
+      margin: 0 8px;
+    }
+
+    .mat-mdc-paginator-page-size {
+      margin-right: 0;
+    }
+  }
+}
+
+// ─── Mobile responsive: tab group ───
+@media (max-width: 600px) {
+  .mat-mdc-tab-labels {
+    gap: 0;
+  }
+
+  .mat-mdc-tab {
+    min-width: 0 !important;
+    padding: 0 12px !important;
+    font-size: 13px;
+  }
+}

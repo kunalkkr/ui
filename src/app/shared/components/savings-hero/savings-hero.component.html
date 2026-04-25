@@ -1,0 +1,66 @@
+<section class="ps" [class.ps--free]="isFree()" [class.ps--enterprise]="isEnterprise()">
+  <div class="ps__head">
+    <div class="ps__tier">
+      <span class="ps__tier-icon">{{ tierIcon() }}</span>
+      <div>
+        <div class="ps__tier-eyebrow">Your plan</div>
+        <div class="ps__tier-name">{{ tierLabel() }}</div>
+        <div class="ps__tier-tag">{{ tierTagline() }}</div>
+      </div>
+    </div>
+
+    <div class="ps__stats">
+      @if (maxSeats() > 0) {
+        <div class="ps__stat">
+          <div class="ps__stat-label">Agents</div>
+          <div class="ps__stat-value">
+            {{ usedSeats() }} <small>/ {{ maxSeats() }}</small>
+          </div>
+          <div class="ps__stat-bar" [class]="'ps__stat-bar--' + seatTone()">
+            <div [style.width.%]="seatPct()"></div>
+          </div>
+        </div>
+      } @else if (isEnterprise()) {
+        <div class="ps__stat">
+          <div class="ps__stat-label">Agents</div>
+          <div class="ps__stat-value">{{ usedSeats() }} <small>unlimited</small></div>
+        </div>
+      }
+      <div class="ps__stat">
+        <div class="ps__stat-label">Metric retention</div>
+        <div class="ps__stat-value">{{ metricRetentionLabel() }}</div>
+      </div>
+    </div>
+  </div>
+
+  @if (nextTierConfig(); as next) {
+    <div class="ps__next">
+      <div class="ps__next-head">
+        <span class="ps__next-eyebrow">✦ Next up</span>
+        <span class="ps__next-name">{{ next.label }}</span>
+      </div>
+      <ul class="ps__next-list">
+        @for (b of nextTierBullets(); track b) {
+          <li>{{ b }}</li>
+        }
+      </ul>
+      <div class="ps__next-ctas">
+        <a mat-flat-button color="primary" routerLink="/plans/compare">
+          <mat-icon>arrow_forward</mat-icon>
+          Upgrade to {{ next.label }}
+        </a>
+        <a mat-stroked-button routerLink="/plans">My plan</a>
+      </div>
+    </div>
+  } @else {
+    <div class="ps__next ps__next--capped">
+      <div class="ps__next-head">
+        <span class="ps__next-eyebrow">👑 Top tier</span>
+      </div>
+      <p>You have access to every feature Vyomira offers. Need something beyond the defaults?</p>
+      <div class="ps__next-ctas">
+        <a mat-stroked-button routerLink="/contact">Contact us</a>
+      </div>
+    </div>
+  }
+</section>

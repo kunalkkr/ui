@@ -1,0 +1,36 @@
+<div class="ll">
+  <div class="ll__card">
+    <div class="ll__icon">
+      <mat-icon>{{ icon() }}</mat-icon>
+    </div>
+    <h2 class="ll__title">{{ title() }}</h2>
+    <p class="ll__sub">{{ subtitle() }}</p>
+
+    <div class="ll__badge">
+      <span class="ll__badge-eyebrow">Available on</span>
+      <span class="ll__badge-tier">{{ requiredTierLabel() }}</span>
+      <span class="ll__badge-up">and above</span>
+    </div>
+
+    <ul class="ll__features">
+      @for (h of requiredTierHighlights(); track h) {
+        <li>
+          <mat-icon>check_circle</mat-icon>
+          {{ h }}
+        </li>
+      }
+    </ul>
+
+    <div class="ll__actions">
+      <a mat-flat-button color="primary" routerLink="/plans/compare">
+        <mat-icon>arrow_forward</mat-icon>
+        See plans
+      </a>
+      <a mat-stroked-button routerLink="/contact" [queryParams]="{ topic: 'trial' }">
+        Start 14-day trial
+      </a>
+    </div>
+
+    <p class="ll__footnote">No credit card required · prorated switch · cancel anytime</p>
+  </div>
+</div>

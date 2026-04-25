@@ -1,0 +1,23 @@
+<div class="pl">
+  <vy-page-header
+    title="Plans &amp; Billing"
+    subtitle="Pick the monitoring plan that fits your team — upgrade anytime, cancel anytime."
+  ></vy-page-header>
+  <nav class="pl__tabs">
+    <a class="pl__tab" routerLink="/plans/my-plan" routerLinkActive="active">
+      <mat-icon>diamond</mat-icon>
+      <span>My plan</span>
+    </a>
+    <a class="pl__tab" routerLink="/plans/compare" routerLinkActive="active">
+      <mat-icon>trending_up</mat-icon>
+      <span>Compare & upgrade</span>
+    </a>
+    <a class="pl__tab" routerLink="/plans/invoices" routerLinkActive="active">
+      <mat-icon>receipt_long</mat-icon>
+      <span>Invoices</span>
+    </a>
+  </nav>
+  <div class="pl__body">
+    <router-outlet />
+  </div>
+</div>

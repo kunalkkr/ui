@@ -1,0 +1,42 @@
+<mat-card class="agent-card">
+  <div class="agent-header">
+    <h3 class="card-title">Agent Health</h3>
+    <span class="agent-badge" [class.healthy]="healthPercent >= 80" [class.warning]="healthPercent >= 50 && healthPercent < 80" [class.critical]="healthPercent < 50">
+      {{ healthPercent }}% Online
+    </span>
+  </div>
+
+  <div class="agent-progress">
+    <div class="agent-progress__bar">
+      <div class="agent-progress__fill" [style.width.%]="healthPercent"
+        [class.healthy]="healthPercent >= 80"
+        [class.warning]="healthPercent >= 50 && healthPercent < 80"
+        [class.critical]="healthPercent < 50"></div>
+    </div>
+    <div class="agent-progress__labels">
+      <span>{{ online() }} online</span>
+      <span>{{ total() }} total</span>
+    </div>
+  </div>
+
+  <div class="agent-stats">
+    <div class="stat">
+      <div class="stat__icon stat__icon--online">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="stat__detail">
+        <div class="stat__value">{{ online() }}</div>
+        <div class="stat__label">Online</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat__icon stat__icon--offline">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <div class="stat__detail">
+        <div class="stat__value">{{ total() - online() }}</div>
+        <div class="stat__label">Offline</div>
+      </div>
+    </div>
+  </div>
+</mat-card>

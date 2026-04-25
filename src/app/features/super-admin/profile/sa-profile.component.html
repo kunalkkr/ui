@@ -1,0 +1,216 @@
+<div class="pf">
+  <vy-page-header title="My profile" subtitle="Account, security, and login history"></vy-page-header>
+
+  @if (loading()) {
+    <div class="pf__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading profile…</span>
+    </div>
+  } @else if (profile()) {
+    @let p = profile()!;
+
+    <div class="pf__grid">
+
+      <!-- Account -->
+      <section class="pf__card" id="account">
+        <div class="pf__card-head">
+          <mat-icon>person</mat-icon>
+          <h3>Account</h3>
+        </div>
+        <dl class="pf__kv">
+          <div><dt>Email</dt><dd>{{ p.email }}</dd></div>
+          <div><dt>Role</dt><dd><span class="chip chip-info">{{ roleLabel() }}</span></dd></div>
+          <div><dt>MFA</dt><dd>
+            <span class="chip" [class]="p.mfaEnabled ? 'chip-success' : 'chip-muted'">
+              <span class="chip__dot"></span>{{ p.mfaEnabled ? 'ENABLED' : 'DISABLED' }}
+            </span>
+          </dd></div>
+          <div><dt>Last login</dt><dd>{{ p.lastLoginAt ? (p.lastLoginAt | date:'MMM d, y, HH:mm') : 'Never' }}</dd></div>
+        </dl>
+
+        <form [formGroup]="nameForm" (ngSubmit)="updateName()" class="pf__form">
+          <mat-form-field appearance="outline" class="pf__full">
+            <mat-label>Display name</mat-label>
+            <input matInput formControlName="name" />
+            @if (nameForm.get('name')?.hasError('required')) {
+              <mat-error>Name is required</mat-error>
+            }
+          </mat-form-field>
+          <button
+            type="submit" mat-flat-button color="primary"
+            [disabled]="nameForm.invalid || nameForm.pristine || savingName()"
+          >
+            @if (savingName()) { Saving… } @else { Update name }
+          </button>
+        </form>
+      </section>
+
+      <!-- Password -->
+      <section class="pf__card" id="password">
+        <div class="pf__card-head">
+          <mat-icon>lock</mat-icon>
+          <h3>Change password</h3>
+        </div>
+        <p class="pf__hint">At least 12 characters. Mix case and symbols to make it strong.</p>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="pf__form">
+          <mat-form-field appearance="outline" class="pf__full">
+            <mat-label>Current password</mat-label>
+            <input matInput [type]="hideCurrentPw() ? 'password' : 'text'" formControlName="currentPassword" />
+            <button mat-icon-button matSuffix type="button" (click)="hideCurrentPw.set(!hideCurrentPw())">
+              <mat-icon>{{ hideCurrentPw() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (passwordForm.get('currentPassword')?.hasError('required')) {
+              <mat-error>Current password is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="pf__full">
+            <mat-label>New password</mat-label>
+            <input matInput [type]="hideNewPw() ? 'password' : 'text'" formControlName="newPassword" />
+            <button mat-icon-button matSuffix type="button" (click)="hideNewPw.set(!hideNewPw())">
+              <mat-icon>{{ hideNewPw() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (passwordForm.get('newPassword')?.hasError('required')) {
+              <mat-error>New password is required</mat-error>
+            } @else if (passwordForm.get('newPassword')?.hasError('minlength')) {
+              <mat-error>Minimum 12 characters</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="pf__full">
+            <mat-label>Confirm new password</mat-label>
+            <input matInput [type]="hideConfirmPw() ? 'password' : 'text'" formControlName="confirmPassword" />
+            <button mat-icon-button matSuffix type="button" (click)="hideConfirmPw.set(!hideConfirmPw())">
+              <mat-icon>{{ hideConfirmPw() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (passwordForm.get('confirmPassword')?.hasError('required')) {
+              <mat-error>Confirmation is required</mat-error>
+            } @else if (passwordForm.get('confirmPassword')?.hasError('passwordMismatch')) {
+              <mat-error>Passwords do not match</mat-error>
+            }
+          </mat-form-field>
+
+          <button
+            type="submit" mat-flat-button color="primary"
+            [disabled]="passwordForm.invalid || savingPassword()"
+          >
+            @if (savingPassword()) { Updating… } @else { Change password }
+          </button>
+        </form>
+      </section>
+
+      <!-- MFA -->
+      <section class="pf__card pf__card--wide" id="mfa">
+        <div class="pf__card-head">
+          <mat-icon>security</mat-icon>
+          <h3>Two-factor authentication</h3>
+          <span class="chip" [class]="p.mfaEnabled ? 'chip-success' : 'chip-muted'">
+            {{ p.mfaEnabled ? 'ENABLED' : 'DISABLED' }}
+          </span>
+        </div>
+
+        @if (!p.mfaEnabled && !mfaSetupData()) {
+          <p class="pf__hint">Protect your super-admin account with a TOTP authenticator app (Google Authenticator, 1Password, Authy).</p>
+          <button mat-flat-button color="primary" (click)="setupMfa()" [disabled]="savingMfa()">
+            <mat-icon>shield</mat-icon>
+            @if (savingMfa()) { Preparing… } @else { Enable MFA }
+          </button>
+        }
+
+        @if (mfaSetupData(); as setup) {
+          <div class="pf__mfa-setup">
+            <div class="pf__mfa-qr">
+              @if (mfaQrDataUrl()) {
+                <img [src]="mfaQrDataUrl()" alt="MFA QR code" />
+              } @else {
+                <div class="pf__mfa-fallback">Scan via app</div>
+              }
+            </div>
+            <div class="pf__mfa-details">
+              <p class="pf__hint">
+                1. Scan the QR code in your authenticator app.<br>
+                2. Or add manually with the secret below.<br>
+                3. Enter the 6-digit code to confirm.
+              </p>
+              @if (setup.secret) {
+                <div class="pf__secret">
+                  <code>{{ setup.secret }}</code>
+                  <button mat-icon-button (click)="copySecret(setup.secret!)" matTooltip="Copy secret">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              }
+              <form [formGroup]="mfaVerifyForm" (ngSubmit)="verifyAndEnableMfa()" class="pf__form pf__form--inline">
+                <mat-form-field appearance="outline">
+                  <mat-label>6-digit code</mat-label>
+                  <input matInput formControlName="totpCode" maxlength="6" autocomplete="one-time-code" />
+                </mat-form-field>
+                <div class="pf__inline-actions">
+                  <button type="button" mat-button (click)="cancelMfaSetup()">Cancel</button>
+                  <button type="submit" mat-flat-button color="primary" [disabled]="mfaVerifyForm.invalid || savingMfa()">
+                    @if (savingMfa()) { Verifying… } @else { Enable MFA }
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+
+        @if (p.mfaEnabled) {
+          <p class="pf__hint">Enter a code from your authenticator app to disable MFA. This weakens your account's security.</p>
+          <form [formGroup]="mfaDisableForm" (ngSubmit)="disableMfa()" class="pf__form pf__form--inline">
+            <mat-form-field appearance="outline">
+              <mat-label>6-digit code</mat-label>
+              <input matInput formControlName="totpCode" maxlength="6" autocomplete="one-time-code" />
+            </mat-form-field>
+            <button type="submit" mat-stroked-button color="warn" [disabled]="mfaDisableForm.invalid || savingMfa()">
+              @if (savingMfa()) { Disabling… } @else { Disable MFA }
+            </button>
+          </form>
+        }
+      </section>
+
+      <!-- Login history -->
+      <section class="pf__card pf__card--wide">
+        <div class="pf__card-head">
+          <mat-icon>history</mat-icon>
+          <h3>Login history</h3>
+          <span class="pf__muted">{{ historyTotalElements() }} total</span>
+        </div>
+        @if (loadingHistory()) {
+          <div class="pf__state pf__state--inline"><mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner><span>Loading…</span></div>
+        } @else if (loginHistory().length === 0) {
+          <div class="pf__empty">No login history yet.</div>
+        } @else {
+          <table class="pf__history">
+            <thead>
+              <tr><th>When</th><th>IP</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+              @for (entry of loginHistory(); track $index) {
+                <tr>
+                  <td>{{ $any(entry).createdAt ? ($any(entry).createdAt | date:'MMM d, y, HH:mm:ss') : ($any(entry).loginAt | date:'MMM d, y, HH:mm:ss') }}</td>
+                  <td class="pf__mono">{{ $any(entry).ipAddress || '—' }}</td>
+                  <td>
+                    @if ($any(entry).success === false || $any(entry).result === 'FAILED') {
+                      <span class="chip chip-danger">FAILED</span>
+                    } @else {
+                      <span class="chip chip-success">SUCCESS</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <mat-paginator
+            [length]="historyTotalElements()"
+            [pageSize]="10"
+            [hidePageSize]="true"
+            [pageIndex]="historyPage()"
+            (page)="onHistoryPage($event)"
+          ></mat-paginator>
+        }
+      </section>
+    </div>
+  }
+</div>

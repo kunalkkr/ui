@@ -1,0 +1,537 @@
+<div class="bc">
+  <header class="bc__head">
+    <div>
+      <h2 class="bc__title">Billing configuration</h2>
+      <p class="bc__sub">Dynamic settings that drive invoice generation, PDFs, and emails. Every field here is DB-backed — no deploy needed to change.</p>
+    </div>
+    <a mat-stroked-button routerLink="/superadmin/invoicing">
+      <mat-icon>arrow_back</mat-icon>
+      Back to invoices
+    </a>
+  </header>
+
+  <mat-tab-group class="bc__tabs" animationDuration="0ms">
+    <!-- ═══════════ COMPANY PROFILE ═══════════ -->
+    <mat-tab label="Company profile">
+      @if (company(); as c) {
+        <div class="bc__pane bc__pane--split">
+         <div class="bc__col">
+          <div class="bc__section">
+            <h3>Identity</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline">
+                <mat-label>Legal name</mat-label>
+                <input matInput [(ngModel)]="c.legalName" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Display name</mat-label>
+                <input matInput [(ngModel)]="c.displayName" />
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Logo URL</mat-label>
+              <input matInput [(ngModel)]="c.logoUrl" placeholder="https://…/logo.png" />
+            </mat-form-field>
+          </div>
+
+          <div class="bc__section">
+            <h3>Address</h3>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Address line 1</mat-label>
+              <input matInput [(ngModel)]="c.addressLine1" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Address line 2</mat-label>
+              <input matInput [(ngModel)]="c.addressLine2" />
+            </mat-form-field>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>City</mat-label><input matInput [(ngModel)]="c.city" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>State</mat-label><input matInput [(ngModel)]="c.state" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Country (ISO)</mat-label><input matInput [(ngModel)]="c.country" maxlength="2" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Postal</mat-label><input matInput [(ngModel)]="c.postalCode" /></mat-form-field>
+            </div>
+          </div>
+
+          <div class="bc__section">
+            <h3>Contact</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput [(ngModel)]="c.email" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput [(ngModel)]="c.phone" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Website</mat-label><input matInput [(ngModel)]="c.website" /></mat-form-field>
+            </div>
+          </div>
+
+          <div class="bc__section">
+            <h3>Tax identity</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline">
+                <mat-label>Tax ID label</mat-label>
+                <input matInput [(ngModel)]="c.taxIdLabel" placeholder="GSTIN / VAT No. / EIN" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Tax ID value</mat-label>
+                <input matInput [(ngModel)]="c.taxIdValue" />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="bc__section">
+            <h3>Bank details</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>Account name</mat-label><input matInput [(ngModel)]="c.bankAccountName" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Account number</mat-label><input matInput [(ngModel)]="c.bankAccountNumber" /></mat-form-field>
+            </div>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>IFSC</mat-label><input matInput [(ngModel)]="c.bankIfsc" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>SWIFT</mat-label><input matInput [(ngModel)]="c.bankSwift" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Bank name</mat-label><input matInput [(ngModel)]="c.bankName" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Branch</mat-label><input matInput [(ngModel)]="c.bankBranch" /></mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>UPI ID (optional)</mat-label>
+              <input matInput [(ngModel)]="c.upiId" placeholder="vyomira@icici" />
+            </mat-form-field>
+          </div>
+
+          <div class="bc__section">
+            <h3>Visibility on invoice</h3>
+            <p class="bc__hint">Control what shows on PDFs and emails. Bank details typically hide once an invoice is paid.</p>
+            <div class="bc__toggles">
+              <mat-slide-toggle [(ngModel)]="c.showLogoOnPdf">Logo on PDF</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showAddressOnPdf">Address on PDF</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showTaxIdOnPdf">Tax ID on PDF</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showBankDetailsOnUnpaid">Bank details on unpaid invoices</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showBankDetailsOnPaid">Bank details on paid invoices</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showBankDetailsInEmail">Bank details in email body</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showUpiQr">Render UPI QR on PDF</mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="c.showPaidStampOnPdf">"PAID" stamp on paid invoices</mat-slide-toggle>
+            </div>
+          </div>
+
+          <div class="bc__pane-actions">
+            <button mat-flat-button color="primary" (click)="saveCompany()" [disabled]="saving()">Save company profile</button>
+          </div>
+         </div>
+
+         <!-- Live preview — scope §19.7. Pure template bound to the same signals. -->
+         <aside class="bc__preview">
+           <div class="bc__preview-head">Live invoice preview</div>
+           <div class="bc__preview-body">
+             <div class="bc__preview-header">
+               @if (c.showLogoOnPdf && c.logoUrl) {
+                 <img [src]="c.logoUrl" class="bc__preview-logo" alt="logo"/>
+               }
+               <div class="bc__preview-company">
+                 <div class="bc__preview-name">{{ c.displayName || c.legalName || 'Company' }}</div>
+                 @if (c.showAddressOnPdf) {
+                   <div class="bc__preview-addr">
+                     @if (c.addressLine1) { <div>{{ c.addressLine1 }}</div> }
+                     @if (c.addressLine2) { <div>{{ c.addressLine2 }}</div> }
+                     @if (c.city || c.state || c.postalCode || c.country) {
+                       <div>
+                         {{ c.city }}@if (c.state) {, {{ c.state }}}@if (c.postalCode) { {{ c.postalCode }}}@if (c.country) {, {{ c.country }}}
+                       </div>
+                     }
+                   </div>
+                 }
+                 @if (c.showTaxIdOnPdf && c.taxIdValue) {
+                   <div class="bc__preview-tax">{{ c.taxIdLabel || 'Tax ID' }}: {{ c.taxIdValue }}</div>
+                 }
+               </div>
+             </div>
+             <div class="bc__preview-billto">
+               <div class="bc__preview-label">Bill to</div>
+               <div class="bc__preview-billto-name">Sample Tenant Inc.</div>
+             </div>
+             <table class="bc__preview-lines">
+               <thead><tr><th>Description</th><th class="num">Amount</th></tr></thead>
+               <tbody>
+                 <tr><td>AWS + Azure usage (Apr 1–30)</td><td class="num">USD 3,500.00</td></tr>
+                 <tr class="bc__preview-discount"><td>Partner discount (3%)</td><td class="num">−USD 105.00</td></tr>
+                 <tr><td>Growth plan — April</td><td class="num">USD 299.00</td></tr>
+                 <tr><td>IGST 18%</td><td class="num">USD 646.02</td></tr>
+               </tbody>
+               <tfoot>
+                 <tr><td class="bc__preview-total-lbl">Total due</td><td class="num bc__preview-total">USD 4,340.02</td></tr>
+               </tfoot>
+             </table>
+             @if (c.showBankDetailsOnUnpaid && c.bankAccountNumber) {
+               <div class="bc__preview-bank">
+                 <div class="bc__preview-bank-title">Payment details</div>
+                 @if (c.bankAccountName) { <div><span class="k">Account</span> {{ c.bankAccountName }}</div> }
+                 <div><span class="k">A/C</span> {{ c.bankAccountNumber }}</div>
+                 @if (c.bankIfsc) { <div><span class="k">IFSC</span> {{ c.bankIfsc }}</div> }
+                 @if (c.upiId) { <div><span class="k">UPI</span> {{ c.upiId }}</div> }
+                 @if (c.showUpiQr && c.upiId) {
+                   <div class="bc__preview-qr-placeholder">
+                     <div class="bc__preview-qr-box">QR</div>
+                     <span>Scan to pay · UPI</span>
+                   </div>
+                 }
+               </div>
+             }
+             @if (c.showPaidStampOnPdf) {
+               <div class="bc__preview-paid-note">"PAID" stamp will appear on paid invoices.</div>
+             }
+             <div class="bc__preview-footnote">Preview · actual PDF styling may differ in font metrics.</div>
+           </div>
+         </aside>
+        </div>
+      } @else {
+        <div class="bc__state"><mat-progress-spinner mode="indeterminate" diameter="28"/></div>
+      }
+    </mat-tab>
+
+    <!-- ═══════════ SETTINGS ═══════════ -->
+    <mat-tab label="Settings">
+      @if (settings(); as s) {
+        <div class="bc__pane">
+          <div class="bc__section">
+            <h3>Invoice numbering</h3>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Number format</mat-label>
+              <input matInput [(ngModel)]="s.invoiceNumberFormat" />
+              <mat-hint>Tokens: {{ '{YYYY}' }} {{ '{YY}' }} {{ '{MM}' }} {{ '{M}' }} {{ '{SEQ}' }} {{ '{SEQ:N}' }} {{ '{FY}' }}</mat-hint>
+            </mat-form-field>
+          </div>
+
+          <div class="bc__section">
+            <h3>Due + overdue</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>Default due days</mat-label><input matInput type="number" [(ngModel)]="s.defaultDueDays" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Overdue grace days</mat-label><input matInput type="number" [(ngModel)]="s.overdueGraceDays" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Payment tolerance</mat-label><input matInput type="number" [(ngModel)]="s.paymentTolerance" /></mat-form-field>
+            </div>
+          </div>
+
+          <div class="bc__section">
+            <h3>Automation</h3>
+            <mat-slide-toggle [(ngModel)]="s.autoGenerateDrafts">Auto-generate monthly draft invoices</mat-slide-toggle>
+            <mat-form-field appearance="outline">
+              <mat-label>Auto-generate day</mat-label>
+              <input matInput type="number" min="1" max="28" [(ngModel)]="s.autoGenerateDayOfMonth" />
+            </mat-form-field>
+          </div>
+
+          <div class="bc__section">
+            <h3>Currency / FX</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline">
+                <mat-label>Default billing currency</mat-label>
+                <input matInput [(ngModel)]="s.defaultBillingCurrency" maxlength="3" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>FX source</mat-label>
+                <mat-select [(ngModel)]="s.fxSource">
+                  <mat-option value="MANUAL">Manual</mat-option>
+                  <mat-option value="API" disabled>API feed (coming)</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="bc__pane-actions">
+            <button mat-flat-button color="primary" (click)="saveSettings()" [disabled]="saving()">Save settings</button>
+          </div>
+        </div>
+      }
+    </mat-tab>
+
+    <!-- ═══════════ PAYMENT METHODS ═══════════ -->
+    <mat-tab label="Payment methods">
+      <div class="bc__pane">
+        <div class="bc__add">
+          <mat-form-field appearance="outline"><mat-label>Code</mat-label><input matInput [(ngModel)]="newPaymentMethod.code" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Label</mat-label><input matInput [(ngModel)]="newPaymentMethod.label" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Icon (Material)</mat-label><input matInput [(ngModel)]="newPaymentMethod.icon" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Allowed currencies</mat-label><input matInput [(ngModel)]="newPaymentMethod.allowedCurrencies" placeholder="USD,INR" /></mat-form-field>
+          <mat-checkbox [(ngModel)]="newPaymentMethod.requiresReference">Req. ref</mat-checkbox>
+          <button mat-flat-button color="primary" (click)="addPaymentMethod()" [disabled]="!newPaymentMethod.code || !newPaymentMethod.label">Add</button>
+        </div>
+        <table class="bc__table">
+          <thead><tr><th>Code</th><th>Label</th><th>Icon</th><th>Currencies</th><th>Ref?</th><th>Active</th><th>Order</th><th></th></tr></thead>
+          <tbody>
+            @for (m of paymentMethods(); track m.oid) {
+              <tr>
+                <td><code>{{ m.code }}</code></td>
+                <td><input [(ngModel)]="m.label" class="bc__in" /></td>
+                <td><input [(ngModel)]="m.icon" class="bc__in" /></td>
+                <td><input [(ngModel)]="m.allowedCurrencies" class="bc__in" /></td>
+                <td><mat-checkbox [(ngModel)]="m.requiresReference"></mat-checkbox></td>
+                <td><mat-slide-toggle [(ngModel)]="m.active"></mat-slide-toggle></td>
+                <td><input type="number" [(ngModel)]="m.displayOrder" class="bc__in bc__in--sm" /></td>
+                <td>
+                  <button mat-icon-button (click)="updatePaymentMethod(m)" matTooltip="Save"><mat-icon>save</mat-icon></button>
+                  <button mat-icon-button color="warn" (click)="deletePaymentMethod(m)" matTooltip="Disable"><mat-icon>delete</mat-icon></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ PLAN PRICES ═══════════ -->
+    <mat-tab label="Plan prices">
+      <div class="bc__pane">
+        <div class="bc__add">
+          <mat-form-field appearance="outline">
+            <mat-label>Plan</mat-label>
+            <mat-select [(ngModel)]="newPlanPrice.plan">
+              <mat-option value="TRIAL">TRIAL</mat-option>
+              <mat-option value="STARTER">STARTER</mat-option>
+              <mat-option value="PROFESSIONAL">PROFESSIONAL (Growth)</mat-option>
+              <mat-option value="ENTERPRISE">ENTERPRISE</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Currency</mat-label><input matInput [(ngModel)]="newPlanPrice.currency" maxlength="3" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Monthly</mat-label><input matInput type="number" [(ngModel)]="newPlanPrice.monthlyPrice" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Annual (per mo)</mat-label><input matInput type="number" [(ngModel)]="newPlanPrice.annualPricePerMonth" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Effective from</mat-label><input matInput type="date" [(ngModel)]="newPlanPrice.effectiveFrom" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="addPlanPrice()">Add</button>
+        </div>
+        <table class="bc__table">
+          <thead><tr><th>Plan</th><th>Currency</th><th>Monthly</th><th>Annual/mo</th><th>From</th><th>Until</th><th></th></tr></thead>
+          <tbody>
+            @for (p of planPrices(); track p.oid) {
+              <tr [class.bc__row--stale]="p.effectiveUntil">
+                <td><code>{{ p.plan }}</code></td>
+                <td>{{ p.currency }}</td>
+                <td class="num">{{ p.monthlyPrice | number:'1.2-2' }}</td>
+                <td class="num">{{ p.annualPricePerMonth | number:'1.2-2' }}</td>
+                <td>{{ p.effectiveFrom }}</td>
+                <td>{{ p.effectiveUntil ?? '—' }}</td>
+                <td><button mat-icon-button color="warn" (click)="deletePlanPrice(p)"><mat-icon>delete</mat-icon></button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ TAX RATES ═══════════ -->
+    <mat-tab label="Tax rates">
+      <div class="bc__pane">
+        <div class="bc__add">
+          <mat-form-field appearance="outline"><mat-label>Code</mat-label><input matInput [(ngModel)]="newTaxRate.code" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Label</mat-label><input matInput [(ngModel)]="newTaxRate.label" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Rate %</mat-label><input matInput type="number" [(ngModel)]="newTaxRate.ratePercent" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Country (ISO, blank=all)</mat-label><input matInput maxlength="2" [(ngModel)]="newTaxRate.country" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Effective from</mat-label><input matInput type="date" [(ngModel)]="newTaxRate.effectiveFrom" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="addTaxRate()">Add</button>
+        </div>
+        <table class="bc__table">
+          <thead><tr><th>Code</th><th>Label</th><th>Rate</th><th>Country</th><th>From</th><th>Until</th><th>Active</th><th></th></tr></thead>
+          <tbody>
+            @for (t of taxRates(); track t.oid) {
+              <tr>
+                <td><code>{{ t.code }}</code></td>
+                <td><input [(ngModel)]="t.label" class="bc__in" /></td>
+                <td><input type="number" [(ngModel)]="t.ratePercent" class="bc__in bc__in--sm" />%</td>
+                <td><input [(ngModel)]="t.country" class="bc__in bc__in--sm" maxlength="2" /></td>
+                <td>{{ t.effectiveFrom }}</td>
+                <td>{{ t.effectiveUntil ?? '—' }}</td>
+                <td><mat-slide-toggle [(ngModel)]="t.active"></mat-slide-toggle></td>
+                <td>
+                  <button mat-icon-button (click)="updateTaxRate(t)"><mat-icon>save</mat-icon></button>
+                  <button mat-icon-button color="warn" (click)="deleteTaxRate(t)"><mat-icon>delete</mat-icon></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ REFUND REASONS ═══════════ -->
+    <mat-tab label="Refund reasons">
+      <div class="bc__pane">
+        <div class="bc__add">
+          <mat-form-field appearance="outline"><mat-label>Code</mat-label><input matInput [(ngModel)]="newRefundReason.code" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Label</mat-label><input matInput [(ngModel)]="newRefundReason.label" /></mat-form-field>
+          <mat-checkbox [(ngModel)]="newRefundReason.requiresNotes">Requires notes</mat-checkbox>
+          <button mat-flat-button color="primary" (click)="addRefundReason()">Add</button>
+        </div>
+        <table class="bc__table">
+          <thead><tr><th>Code</th><th>Label</th><th>Notes?</th><th>Active</th><th>Order</th><th></th></tr></thead>
+          <tbody>
+            @for (r of refundReasons(); track r.oid) {
+              <tr>
+                <td><code>{{ r.code }}</code></td>
+                <td><input [(ngModel)]="r.label" class="bc__in" /></td>
+                <td><mat-checkbox [(ngModel)]="r.requiresNotes"></mat-checkbox></td>
+                <td><mat-slide-toggle [(ngModel)]="r.active"></mat-slide-toggle></td>
+                <td><input type="number" [(ngModel)]="r.displayOrder" class="bc__in bc__in--sm" /></td>
+                <td>
+                  <button mat-icon-button (click)="updateRefundReason(r)"><mat-icon>save</mat-icon></button>
+                  <button mat-icon-button color="warn" (click)="deleteRefundReason(r)"><mat-icon>delete</mat-icon></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ NOTIFICATIONS (§19.1) ═══════════ -->
+    <mat-tab label="Notifications">
+      <div class="bc__pane">
+        <p class="bc__hint">Subject and body are rendered with Thymeleaf. Use <code>{{ '{{variable}}' }}</code> placeholders — the available variables for each template are listed on the right. Toggle <b>active</b> off to suppress an event's email without touching code.</p>
+        @for (t of notificationTemplates(); track t.oid) {
+          <div class="bc__nt">
+            <div class="bc__nt-head">
+              <div>
+                <code>{{ t.code }}</code>
+                <span class="bc__nt-label">{{ t.label }}</span>
+              </div>
+              <mat-slide-toggle [(ngModel)]="t.active">Active</mat-slide-toggle>
+            </div>
+            <div class="bc__nt-grid">
+              <div class="bc__nt-editor">
+                <mat-form-field appearance="outline" class="bc__full">
+                  <mat-label>Subject</mat-label>
+                  <input matInput [(ngModel)]="t.subjectTemplate" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="bc__full">
+                  <mat-label>Body (HTML)</mat-label>
+                  <textarea matInput rows="6" [(ngModel)]="t.bodyTemplate"></textarea>
+                </mat-form-field>
+                <button mat-flat-button color="primary" (click)="saveNotificationTemplate(t)">Save</button>
+              </div>
+              <aside class="bc__nt-vars">
+                <div class="bc__nt-vars-head">Variables</div>
+                <ul>
+                  @for (v of templateVariables[t.code]; track v) {
+                    <li><code>{{ '{{' + v + '}}' }}</code></li>
+                  }
+                </ul>
+              </aside>
+            </div>
+          </div>
+        }
+        @if (notificationTemplates().length === 0) {
+          <div class="bc__empty-text">No templates loaded yet. If this persists, check that migration V78 has run.</div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ TENANT PROFILES (§19.8) ═══════════ -->
+    <mat-tab label="Tenant profiles">
+      <div class="bc__pane">
+        <p class="bc__hint">Per-tenant overrides: billing email, preferred payment currency, due-days override, internal notes. Changes take effect on the next invoice issued to this tenant.</p>
+        <mat-form-field appearance="outline" class="bc__full">
+          <mat-label>Select tenant</mat-label>
+          <input matInput
+                 [matAutocomplete]="tenantAuto"
+                 [(ngModel)]="tenantSearch"
+                 (ngModelChange)="onTenantSearch($event)" />
+          <mat-autocomplete #tenantAuto="matAutocomplete"
+                            (optionSelected)="onTenantPicked($event.option.value)"
+                            [displayWith]="displayTenant.bind(this)">
+            @for (t of tenantOptions(); track t.oid) {
+              <mat-option [value]="t">{{ t.companyName }}</mat-option>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+
+        @if (tenantProfile(); as p) {
+          <div class="bc__section">
+            <h3>{{ selectedTenantName() }}</h3>
+            <div class="bc__row">
+              <mat-form-field appearance="outline">
+                <mat-label>Billing email</mat-label>
+                <input matInput [(ngModel)]="p.billingEmail" placeholder="billing@tenant.example"/>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Tax ID (tenant's GSTIN / VAT / EIN)</mat-label>
+                <input matInput [(ngModel)]="p.taxId" />
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Address line 1</mat-label>
+              <input matInput [(ngModel)]="p.billingAddressLine1" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Address line 2</mat-label>
+              <input matInput [(ngModel)]="p.billingAddressLine2" />
+            </mat-form-field>
+            <div class="bc__row">
+              <mat-form-field appearance="outline"><mat-label>City</mat-label><input matInput [(ngModel)]="p.billingCity"/></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>State</mat-label><input matInput [(ngModel)]="p.billingState"/></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Country (ISO)</mat-label><input matInput maxlength="2" [(ngModel)]="p.billingCountry"/></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Postal</mat-label><input matInput [(ngModel)]="p.billingPostalCode"/></mat-form-field>
+            </div>
+            <div class="bc__row">
+              <mat-form-field appearance="outline">
+                <mat-label>Billing currency</mat-label>
+                <input matInput maxlength="3" [(ngModel)]="p.billingCurrency" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Preferred payment currency (optional)</mat-label>
+                <input matInput maxlength="3" [(ngModel)]="p.preferredPaymentCurrency" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Due-days override</mat-label>
+                <input matInput type="number" [(ngModel)]="p.dueDaysOverride" />
+                @if (p.dueDaysOverride != null) {
+                  <button matSuffix mat-icon-button
+                          (click)="clearDueDaysOverride(); $event.stopPropagation()"
+                          matTooltip="Clear override (use global default)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="bc__full">
+              <mat-label>Internal notes</mat-label>
+              <textarea matInput rows="2" [(ngModel)]="p.notes"></textarea>
+            </mat-form-field>
+            <div class="bc__pane-actions">
+              <button mat-flat-button color="primary" (click)="saveTenantProfile()">Save tenant profile</button>
+            </div>
+          </div>
+        } @else if (selectedTenantId()) {
+          <div class="bc__state"><mat-progress-spinner mode="indeterminate" diameter="28"/></div>
+        } @else {
+          <p class="bc__hint">Start typing a tenant name above to load their billing profile.</p>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- ═══════════ EXCHANGE RATES ═══════════ -->
+    <mat-tab label="Exchange rates">
+      <div class="bc__pane">
+        <div class="bc__add">
+          <mat-form-field appearance="outline"><mat-label>From</mat-label><input matInput maxlength="3" [(ngModel)]="newExchangeRate.fromCurrency" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>To</mat-label><input matInput maxlength="3" [(ngModel)]="newExchangeRate.toCurrency" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Rate (1 from = ? to)</mat-label><input matInput type="number" [(ngModel)]="newExchangeRate.rate" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Source</mat-label>
+            <mat-select [(ngModel)]="newExchangeRate.source">
+              <mat-option value="MANUAL">Manual</mat-option>
+              <mat-option value="RBI">RBI</mat-option>
+              <mat-option value="XE">XE</mat-option>
+              <mat-option value="OPEN_EXCHANGE">Open Exchange</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="addExchangeRate()">Add rate</button>
+        </div>
+        <table class="bc__table">
+          <thead><tr><th>From</th><th>To</th><th>Rate</th><th>Source</th><th>Effective from</th><th></th></tr></thead>
+          <tbody>
+            @for (r of exchangeRates(); track r.oid) {
+              <tr>
+                <td>{{ r.fromCurrency }}</td>
+                <td>{{ r.toCurrency }}</td>
+                <td class="num">{{ r.rate }}</td>
+                <td><code>{{ r.source }}</code></td>
+                <td>{{ r.effectiveFrom | date:'MMM d, y · HH:mm' }}</td>
+                <td><button mat-icon-button color="warn" (click)="deleteExchangeRate(r)"><mat-icon>delete</mat-icon></button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

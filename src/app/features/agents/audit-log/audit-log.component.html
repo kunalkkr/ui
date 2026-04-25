@@ -1,0 +1,59 @@
+<vy-page-header title="Audit Logs" subtitle="Track who did what, when, across your infrastructure">
+</vy-page-header>
+
+<div class="flex gap-4 mb-4 flex-wrap">
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Action</mat-label>
+    <mat-select [(ngModel)]="actionFilter" (selectionChange)="onFilterChange()">
+      <mat-option value="">All Actions</mat-option>
+      @for (a of actions; track a.value) {
+        <mat-option [value]="a.value">{{ a.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (!loading() && logs().length === 0 && totalElements() === 0) {
+  <vy-empty-state icon="receipt_long" title="No audit logs" message="No actions have been recorded yet." />
+}
+@if (logs().length) {
+  <div class="table-container">
+    <table mat-table [dataSource]="logs()" class="full-width">
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let row"><span class="action-badge">{{ row.action }}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="resourceType">
+        <th mat-header-cell *matHeaderCellDef>Resource</th>
+        <td mat-cell *matCellDef="let row">{{ row.resourceType || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="resourceId">
+        <th mat-header-cell *matHeaderCellDef>Resource ID</th>
+        <td mat-cell *matCellDef="let row" class="mono text-sm">{{ row.resourceId || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="ipAddress">
+        <th mat-header-cell *matHeaderCellDef>IP</th>
+        <td mat-cell *matCellDef="let row">{{ row.ipAddress || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="performedAt">
+        <th mat-header-cell *matHeaderCellDef>Time</th>
+        <td mat-cell *matCellDef="let row">{{ row.performedAt | date:'medium' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="details">
+        <th mat-header-cell *matHeaderCellDef>Details</th>
+        <td mat-cell *matCellDef="let row" class="text-sm">
+          @if (row.details) {
+            <span class="details-text">{{ row.details | json }}</span>
+          } @else {
+            -
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+    </table>
+  </div>
+
+  <mat-paginator [length]="totalElements()" [pageSize]="size" [pageIndex]="page"
+                 [pageSizeOptions]="[25, 50, 100]" (page)="onPageChange($event)" />
+}

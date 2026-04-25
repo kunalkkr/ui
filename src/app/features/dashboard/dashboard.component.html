@@ -1,0 +1,178 @@
+<vy-page-header title="Dashboard" subtitle="Your savings, cloud health, and infrastructure — at a glance">
+  <div class="filter-group">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Cloud Provider</mat-label>
+      <mat-select [value]="selectedProvider()" (selectionChange)="onProviderChange($event.value)">
+        <mat-option value="">All Providers</mat-option>
+        @for (provider of providers; track provider.providerCode) {
+          <mat-option [value]="provider.provider">{{ provider.displayName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (selectedProvider()) {
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Account</mat-label>
+        <mat-select [value]="selectedAccountId()" (selectionChange)="onAccountChange($event.value)">
+          <mat-option value="">All Accounts</mat-option>
+          @for (account of accounts; track account.accountId) {
+            <mat-option [value]="account.accountId">{{ account.accountName }} ({{ account.region }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+</vy-page-header>
+
+<!-- PLAN SNAPSHOT — top of the dashboard (only for non-Free tenants, shows
+     current tier + next-tier upgrade). Free tenants get the dedicated promo below. -->
+@if (!isFree()) {
+  <div class="section-spacer">
+    <vy-savings-hero />
+  </div>
+}
+
+<!-- FREE-TIER PROMO — feature-led upgrade nudge for Free tenants, dismissible -->
+@if (isFree() && !promoDismissed()) {
+  <div class="free-promo">
+    <div class="free-promo__head">
+      <div>
+        <span class="free-promo__eyebrow">✦ You're on Free</span>
+        <div class="free-promo__title">Unlock incidents, on-call, and AI root-cause</div>
+        <p>Free covers the basics — 1 agent, 7-day retention, service uptime checks. Starting $79/mo (billed annually), Growth adds Slack/PagerDuty, on-call schedules, AI RCA, and auto-healing runbooks.</p>
+      </div>
+      <button class="free-promo__dismiss" (click)="dismissPromo()" aria-label="Dismiss">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="free-promo__feats">
+      <div class="free-promo__feat">
+        <mat-icon>schedule</mat-icon>
+        <div>
+          <b>On-call schedules</b>
+          <span>Rotate pages across your team without building a PagerDuty tenant.</span>
+        </div>
+      </div>
+      <div class="free-promo__feat">
+        <mat-icon>psychology</mat-icon>
+        <div>
+          <b>AI root-cause</b>
+          <span>Every incident gets a likely cause + suggested fix, inline.</span>
+        </div>
+      </div>
+      <div class="free-promo__feat">
+        <mat-icon>chat</mat-icon>
+        <div>
+          <b>Slack & PagerDuty</b>
+          <span>Alerts land in the channels your team actually watches.</span>
+        </div>
+      </div>
+    </div>
+    <div class="free-promo__ctas">
+      <a mat-flat-button color="primary" routerLink="/contact" [queryParams]="{ topic: 'trial' }">
+        <mat-icon>play_arrow</mat-icon>
+        Start 14-day trial
+      </a>
+      <a mat-stroked-button routerLink="/plans/compare">Compare plans</a>
+    </div>
+  </div>
+}
+
+<!-- Cost Summary KPI Cards -->
+<p class="section-label">Cost overview</p>
+@if (store.costAnalyticsLoading()) {
+  <div class="kpi-grid">
+    @for (i of [1,2,3,4]; track i) {
+      <vy-loading-skeleton variant="card" />
+    }
+  </div>
+} @else {
+  <vy-cost-summary-cards
+    [currentMonthSpend]="store.currentMonthSpend()"
+    [previousMonthSpend]="store.previousMonthSpend()"
+    [projectedMonthEnd]="store.projectedMonthEnd()"
+    [dailyAverage]="store.dailyAverage()"
+    [previousDailyAverage]="store.previousDailyAverage()"
+    [changePercent]="store.costChangePercent()" />
+}
+
+<!-- Infrastructure KPI Cards — only meaningful for licensed tenants, but shown to all -->
+<p class="section-label">Infrastructure status</p>
+@if (store.loading()) {
+  <div class="kpi-grid kpi-grid--infra">
+    @for (i of [1,2,3,4]; track i) {
+      <vy-loading-skeleton variant="card" />
+    }
+  </div>
+} @else {
+  <div class="kpi-grid kpi-grid--infra">
+    <vy-kpi-card icon="security" [value]="store.securityScore() + ' (' + store.securityGrade() + ')'" label="Security Score" color="var(--vy-success)" />
+    <vy-kpi-card icon="smart_toy" [value]="store.onlineAgents() + ' / ' + store.totalAgents()" label="Agents Online" color="var(--vy-primary)" />
+    <vy-kpi-card icon="notifications" [value]="store.openAlerts()" label="Open Alerts" color="var(--vy-warning)" />
+    <vy-kpi-card icon="search" [value]="store.openFindings()" label="Open Findings" color="var(--vy-error)" />
+  </div>
+}
+
+<!-- Daily Cost Trend (Full Width) -->
+<p class="section-label">Cost trends</p>
+@if (store.costAnalyticsLoading()) {
+  <div class="section-spacer">
+    <vy-loading-skeleton variant="card" [count]="1" />
+  </div>
+} @else {
+  <div class="section-spacer">
+    <vy-cost-trend-chart
+      [trend]="store.dailyCostTrend()"
+      [anomalies]="store.costAnomalies()" />
+  </div>
+}
+
+<!-- Provider Breakdown + Month Progress -->
+@if (store.costAnalyticsLoading()) {
+  <div class="charts-grid">
+    <vy-loading-skeleton variant="card" />
+    <vy-loading-skeleton variant="card" />
+  </div>
+} @else {
+  <div class="charts-grid">
+    <vy-provider-breakdown-chart [providers]="store.providerBreakdown()" />
+    <vy-month-progress
+      [currentMonth]="store.costPeriod()?.currentMonth ?? ''"
+      [daysElapsed]="store.daysElapsed()"
+      [totalDays]="store.totalDaysInMonth()"
+      [currentSpend]="store.currentMonthSpend()"
+      [projectedSpend]="store.projectedMonthEnd()"
+      [dailyAvg]="store.dailyAverage()" />
+  </div>
+}
+
+<!-- Top Services + Security & Agent Health (stacked right) -->
+<p class="section-label">Services &amp; security</p>
+@if (store.costAnalyticsLoading() || store.loading()) {
+  <div class="charts-grid charts-grid--services-health">
+    <vy-loading-skeleton variant="card" />
+    <div class="stacked-column">
+      <vy-loading-skeleton variant="card" />
+      <vy-loading-skeleton variant="card" />
+    </div>
+  </div>
+} @else {
+  <div class="charts-grid charts-grid--services-health">
+    <vy-top-services-chart [services]="store.topServices()" />
+    <div class="stacked-column">
+      <vy-security-gauge [score]="store.securityScore()" [grade]="store.securityGrade()" [distribution]="store.severityDistribution()" />
+      <vy-agent-health [total]="store.totalAgents()" [online]="store.onlineAgents()" />
+    </div>
+  </div>
+}
+
+<!-- Cost Anomalies (full width) -->
+@if (store.costAnalyticsLoading()) {
+  <div class="section-spacer">
+    <vy-loading-skeleton variant="card" [count]="1" />
+  </div>
+} @else if (store.costAnomalies().length > 0) {
+  <div class="section-spacer">
+    <vy-cost-anomalies [anomalies]="store.costAnomalies()" />
+  </div>
+}

@@ -1,0 +1,15 @@
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 380px;
+}
+
+.full-width { width: 100%; }
+
+@media (max-width: 600px) {
+  .form-content {
+    min-width: unset;
+    width: 100%;
+  }
+}

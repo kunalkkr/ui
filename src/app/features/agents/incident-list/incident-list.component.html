@@ -1,0 +1,69 @@
+<vy-page-header title="Incidents" subtitle="AI-powered root cause analysis for service crashes and failures">
+</vy-page-header>
+
+<div class="stat-cards">
+  <div class="stat-card critical">
+    <span class="stat-value">{{ criticalOpenCount() }}</span>
+    <span class="stat-label">Critical Open</span>
+  </div>
+  <div class="stat-card warning">
+    <span class="stat-value">{{ totalOpenCount() }}</span>
+    <span class="stat-label">Total Open</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ totalCount() }}</span>
+    <span class="stat-label">All Incidents</span>
+  </div>
+</div>
+
+@if (!loading() && incidents().length === 0) {
+  <vy-empty-state icon="verified" title="No incidents" message="No service crashes or failures detected across your infrastructure." />
+} @else {
+  <mat-accordion>
+    @for (incident of incidents(); track incident.oid) {
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <vy-status-badge [status]="incident.severity" />
+            <span class="incident-type">{{ incident.incidentType }}</span>
+            <span class="link" (click)="$event.stopPropagation(); goToAgent(incident.agentId)">
+              {{ incident.agentLabel || incident.hostname }}
+            </span>
+          </mat-panel-title>
+          <mat-panel-description>
+            {{ incident.detectedAt | date:'medium' }}
+            @if (!incident.resolved) {
+              <span class="open-badge">OPEN</span>
+            } @else {
+              <span class="resolved-badge">RESOLVED</span>
+            }
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="incident-body">
+          @if (incident.serviceName) {
+            <p class="service-name">Service: <strong>{{ incident.serviceName }}</strong></p>
+          }
+
+          <div class="detail-section">
+            <h4>Root Cause Analysis</h4>
+            <p class="analysis">{{ incident.llmAnalysis || 'Analysis not available.' }}</p>
+          </div>
+
+          @if (incident.llmFix) {
+            <div class="detail-section">
+              <h4>Suggested Fix</h4>
+              <pre class="fix-code">{{ incident.llmFix }}</pre>
+            </div>
+          }
+
+          @if (!incident.resolved) {
+            <button mat-flat-button color="primary" (click)="resolve(incident.oid)">
+              <mat-icon>check_circle</mat-icon> Mark Resolved
+            </button>
+          }
+        </div>
+      </mat-expansion-panel>
+    }
+  </mat-accordion>
+}

@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>Create Alert Rule</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Rule Type</mat-label>
+      <mat-select formControlName="ruleType">
+        @for (type of ruleTypes; track type) {
+          <mat-option [value]="type">{{ type }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (form.get('ruleType')?.value) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ getThresholdLabel() }}</mat-label>
+        <input matInput formControlName="threshold" type="number">
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="form.invalid || submitting()" (click)="onCreate()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Create
+    }
+  </button>
+</mat-dialog-actions>

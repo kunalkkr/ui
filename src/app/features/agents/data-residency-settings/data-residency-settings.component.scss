@@ -1,0 +1,55 @@
+.settings-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  padding: 24px;
+  margin-bottom: 16px;
+
+  h4 { color: var(--vy-text-primary); font-weight: 600; margin-bottom: 4px; }
+  p { color: var(--vy-text-secondary); font-size: 0.85rem; }
+  .desc { margin-bottom: 16px; }
+}
+
+.enforce-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.region-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--vy-border);
+  background: var(--vy-bg-elevated);
+  color: var(--vy-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: var(--vy-transition);
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+  &:hover { border-color: var(--vy-primary); color: var(--vy-primary); }
+
+  &.selected {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: var(--vy-primary);
+    color: var(--vy-primary);
+    font-weight: 600;
+  }
+}
+
+.selected-count {
+  color: var(--vy-text-muted);
+  font-size: 0.8rem;
+  margin-top: 12px;
+}

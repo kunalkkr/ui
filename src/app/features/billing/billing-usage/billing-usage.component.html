@@ -1,0 +1,47 @@
+<div class="usage-content">
+  <mat-card class="usage-card">
+    <h3 class="card-title">Usage by Service</h3>
+    @if (records().length > 0) {
+      <!-- Desktop: Table view -->
+      <div class="table-container desktop-only">
+        <table mat-table [dataSource]="records()">
+          <ng-container matColumnDef="serviceName">
+            <th mat-header-cell *matHeaderCellDef>Service</th>
+            <td mat-cell *matCellDef="let row">{{ row.serviceName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="totalCost">
+            <th mat-header-cell *matHeaderCellDef>Total Cost</th>
+            <td mat-cell *matCellDef="let row">{{ row.totalCost | currencyFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="totalUsage">
+            <th mat-header-cell *matHeaderCellDef>Usage</th>
+            <td mat-cell *matCellDef="let row">{{ formatUsage(row.totalUsage) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="usageUnit">
+            <th mat-header-cell *matHeaderCellDef>Unit</th>
+            <td mat-cell *matCellDef="let row">{{ row.usageUnit }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <!-- Mobile: Card view -->
+      <div class="card-list mobile-only">
+        @for (row of records(); track $index) {
+          <div class="list-card">
+            <div class="list-card__top">
+              <span class="list-card__service">{{ row.serviceName }}</span>
+              <span class="list-card__cost">{{ row.totalCost | currencyFormat }}</span>
+            </div>
+            <div class="list-card__meta">
+              <span><mat-icon>speed</mat-icon> {{ formatUsage(row.totalUsage) }} {{ row.usageUnit }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">No usage data available for this date range.</div>
+    }
+  </mat-card>
+</div>

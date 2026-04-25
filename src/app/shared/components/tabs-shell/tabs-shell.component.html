@@ -1,0 +1,14 @@
+<div class="ts">
+  @for (t of tabs(); track t.id) {
+    <button
+      class="ts__tab"
+      [class.active]="selected() === t.id"
+      [disabled]="t.disabled"
+      (click)="selectedChange.emit(t.id)"
+    >
+      @if (t.icon) { <mat-icon>{{ t.icon }}</mat-icon> }
+      <span>{{ t.label }}</span>
+      @if (t.badge != null) { <span class="ts__badge">{{ t.badge }}</span> }
+    </button>
+  }
+</div>

@@ -1,0 +1,67 @@
+<h2 mat-dialog-title>Bulk Command</h2>
+<mat-dialog-content>
+  @if (!result()) {
+    <p class="desc">Send a command to all agents matching the selected filters.</p>
+
+    <mat-form-field appearance="outline" class="w-full mb-2">
+      <mat-label>Command Type</mat-label>
+      <mat-select [(ngModel)]="commandType" required>
+        @for (cmd of commandTypes; track cmd.value) {
+          <mat-option [value]="cmd.value">{{ cmd.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full mb-2">
+      <mat-label>Payload (optional)</mat-label>
+      <input matInput [(ngModel)]="payload" placeholder="e.g., service-name" />
+    </mat-form-field>
+
+    <div class="flex gap-2 mb-2">
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>Environment</mat-label>
+        <mat-select [(ngModel)]="environment">
+          <mat-option value="">All Environments</mat-option>
+          @for (env of environments; track env.value) {
+            <mat-option [value]="env.value">{{ env.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>Role</mat-label>
+        <mat-select [(ngModel)]="role">
+          <mat-option value="">All Roles</mat-option>
+          @for (r of roles; track r.value) {
+            <mat-option [value]="r.value">{{ r.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  } @else {
+    <div class="result-card">
+      <div class="result-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <p class="result-text">
+        Issued <strong>{{ result()!.commandType }}</strong> to
+        <strong>{{ result()!.commandsIssued }}</strong> of
+        {{ result()!.totalMatchingAgents }} matching agents
+      </p>
+      @if (result()!.environment || result()!.role) {
+        <p class="result-filter">
+          Filter: {{ result()!.environment || 'all' }} / {{ result()!.role || 'all' }}
+        </p>
+      }
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (!result()) {
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" (click)="send()" [disabled]="!commandType || sending()">
+      {{ sending() ? 'Sending...' : 'Send Bulk Command' }}
+    </button>
+  } @else {
+    <button mat-flat-button color="primary" [mat-dialog-close]="true">Done</button>
+  }
+</mat-dialog-actions>

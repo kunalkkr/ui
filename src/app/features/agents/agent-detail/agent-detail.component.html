@@ -1,0 +1,231 @@
+@if (store.selectedAgent(); as agent) {
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="ad-hero">
+    <!-- Identity -->
+    <div class="ad-hero__id">
+      <div class="ad-hero__hostname">
+        <span class="ad-hero__dot" [class]="'ad-hero__dot--' + agent.status.toLowerCase()"></span>
+        <span class="ad-hero__hostname-text" [title]="agent.hostname">{{ agent.label || agent.hostname }}</span>
+      </div>
+      <div class="ad-hero__meta">
+        <span>{{ agent.environment }} · {{ agent.role }}</span>
+        <span class="ad-hero__chip">{{ agent.osType }}</span>
+        <vy-runtime-pill [mode]="agent.runtimeMode" [reasons]="agent.runtimeDetectedReasons" />
+        <vy-status-badge [status]="agent.status" />
+      </div>
+      <div class="ad-hero__meta ad-hero__meta--sm">
+        <span class="ad-hero__id-text" [title]="agent.oid">{{ agent.oid.slice(0, 8) }}…{{ agent.oid.slice(-4) }}</span>
+        <span>· {{ agent.ipAddress }}</span>
+        <span>· Last seen {{ agent.lastHeartbeatAgo }}</span>
+        @if (agent.dockerSocketAvailable) {
+          <span class="ad-hero__chip ad-hero__chip--accent" matTooltip="/var/run/docker.sock reachable">🐳 Docker</span>
+        }
+      </div>
+    </div>
+
+    <!-- Health ring + KPIs -->
+    <div class="ad-hero__health">
+      <div class="ad-hero__ring" [class]="'ad-hero__ring--' + healthTone(agent.healthScore)">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle class="ad-hero__ring-bg" cx="44" cy="44" r="40"></circle>
+          <circle class="ad-hero__ring-fg" cx="44" cy="44" r="40"
+                  [attr.stroke-dashoffset]="251 - (251 * (agent.healthScore || 0)) / 100"></circle>
+        </svg>
+        <div class="ad-hero__ring-label">
+          <div class="ad-hero__ring-pct">{{ agent.healthScore | number:'1.0-0' }}</div>
+          <div class="ad-hero__ring-tag">Health</div>
+        </div>
+      </div>
+
+      <div class="ad-hero__kpis">
+        <div class="ad-hero__kpi">
+          <div class="ad-hero__kpi-label">Version</div>
+          <div class="ad-hero__kpi-value">
+            {{ agent.agentVersion || '—' }}
+            @if (agent.outdated) { <small class="text-warn">outdated</small> }
+          </div>
+        </div>
+        <div class="ad-hero__kpi">
+          <div class="ad-hero__kpi-label">Patches</div>
+          <div class="ad-hero__kpi-value" [class.text-warn]="agent.pendingPatches > 0">
+            {{ agent.pendingPatches }} <small>pending</small>
+          </div>
+        </div>
+        @if (store.metricSummary(); as m) {
+          <div class="ad-hero__kpi">
+            <div class="ad-hero__kpi-label">CPU now</div>
+            <div class="ad-hero__kpi-value">{{ m.currentCpu | number:'1.0-0' }}%</div>
+          </div>
+          <div class="ad-hero__kpi">
+            <div class="ad-hero__kpi-label">RAM now</div>
+            <div class="ad-hero__kpi-value">{{ m.currentRam | number:'1.0-0' }}%</div>
+          </div>
+          <div class="ad-hero__kpi">
+            <div class="ad-hero__kpi-label">Latency</div>
+            <div class="ad-hero__kpi-value">{{ m.currentLatency | number:'1.0-0' }}ms</div>
+          </div>
+        } @else {
+          <div class="ad-hero__kpi">
+            <div class="ad-hero__kpi-label">NTP</div>
+            <div class="ad-hero__kpi-value">
+              @if (agent.ntpSynchronized) { <span>synced</span> }
+              @else { <small class="text-warn">drift</small> }
+            </div>
+          </div>
+          <div class="ad-hero__kpi">
+            <div class="ad-hero__kpi-label">Root login</div>
+            <div class="ad-hero__kpi-value">
+              @if (agent.rootLoginEnabled) { <small class="text-warn">enabled</small> }
+              @else { <span>disabled</span> }
+            </div>
+          </div>
+        }
+        <div class="ad-hero__kpi">
+          <div class="ad-hero__kpi-label">Registered</div>
+          <div class="ad-hero__kpi-value">{{ agent.registeredAt | date:'MMM d, y' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="ad-hero__actions">
+      @if (canRegister) {
+        <button mat-flat-button color="primary"
+                [matMenuTriggerFor]="runMenu"
+                [disabled]="issuing()"
+                class="ad-hero__primary">
+          <mat-icon>play_arrow</mat-icon>
+          {{ issuing() ? 'Queueing…' : 'Run command' }}
+          <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #runMenu="matMenu" class="ad-hero__menu" xPosition="before">
+          @for (cmd of commandTypes; track cmd.value) {
+            <button mat-menu-item (click)="quickIssueCommand(agent.oid, cmd.value, cmd.label)">
+              <mat-icon>chevron_right</mat-icon>
+              <span>{{ cmd.label }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+      <button mat-stroked-button (click)="goBack()" matTooltip="Back to agent list">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+      @if (canDelete) {
+        <button mat-stroked-button color="warn" (click)="confirmDelete(agent.oid)">
+          <mat-icon>delete</mat-icon> Deregister
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- ═══════════ TABS ═══════════ -->
+  <mat-tab-group class="ad-tabs" mat-stretch-tabs="false" mat-align-tabs="start" animationDuration="0ms">
+    <!-- ── Overview ── -->
+    <mat-tab label="Overview">
+      <ng-template matTabContent>
+        <vy-agent-metrics-tab [agentId]="agent.oid" />
+      </ng-template>
+    </mat-tab>
+
+    <!-- ── Services (Monitors · Discovered · SLA as sub-tabs) ── -->
+    <mat-tab label="Services">
+      <ng-template matTabContent>
+        <div class="ad-subnav-wrap">
+          <nav class="ad-subnav">
+            <button
+              class="ad-subnav__tab"
+              [class.active]="servicesSubTab() === 'monitors'"
+              (click)="servicesSubTab.set('monitors')"
+              type="button">
+              <mat-icon>sensors</mat-icon>
+              Monitors
+            </button>
+            <button
+              class="ad-subnav__tab"
+              [class.active]="servicesSubTab() === 'discovered'"
+              (click)="servicesSubTab.set('discovered')"
+              type="button">
+              <mat-icon>radar</mat-icon>
+              Discovered
+            </button>
+            <button
+              class="ad-subnav__tab"
+              [class.active]="servicesSubTab() === 'sla'"
+              (click)="servicesSubTab.set('sla')"
+              type="button">
+              <mat-icon>gavel</mat-icon>
+              SLA
+            </button>
+          </nav>
+
+          @switch (servicesSubTab()) {
+            @case ('monitors') { <vy-services-tab [agentId]="agent.oid" /> }
+            @case ('discovered') {
+              <div class="ad-subnav__body">
+                <vy-discovered-services-panel [agentId]="agent.oid" />
+              </div>
+            }
+            @case ('sla') { <vy-sla-tab [agentId]="agent.oid" /> }
+          }
+        </div>
+      </ng-template>
+    </mat-tab>
+
+    <!-- ── Compliance ── -->
+    <mat-tab label="Compliance">
+      <ng-template matTabContent>
+        <vy-compliance-tab [agentId]="agent.oid" />
+      </ng-template>
+    </mat-tab>
+
+    <!-- ── Incidents (Incidents + Anomalies) ── -->
+    @if (canViewIncidents || canViewAnomalies) {
+      <mat-tab label="Incidents">
+        <ng-template matTabContent>
+          <div class="ad-pane">
+            @if (canViewIncidents) { <vy-incident-tab [agentId]="agent.oid" /> }
+            @if (canViewAnomalies) { <vy-anomaly-tab [agentId]="agent.oid" /> }
+          </div>
+        </ng-template>
+      </mat-tab>
+    }
+
+    <!-- ── FinOps (FinOps + Evidence) ── -->
+    <mat-tab label="FinOps">
+      <ng-template matTabContent>
+        <div class="ad-pane">
+          <vy-finops-tab [agentId]="agent.oid" />
+          @if (canManageEvidence) { <vy-evidence-tab [agentId]="agent.oid" /> }
+        </div>
+      </ng-template>
+    </mat-tab>
+
+    <!-- ── Ask AI ── -->
+    @if (canNlCommand) {
+      <mat-tab label="Ask AI">
+        <ng-template matTabContent>
+          <vy-nl-command-tab [agentId]="agent.oid" />
+        </ng-template>
+      </mat-tab>
+    }
+
+    <!-- ── Command history (right-aligned tab) ── -->
+    @if (canRegister) {
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span class="ad-tab-history" matTooltip="Every command ever run on this agent">
+            <mat-icon>history</mat-icon>
+            History
+          </span>
+        </ng-template>
+        <ng-template matTabContent>
+          <vy-agent-commands-tab [agentId]="agent.oid" />
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
+} @else {
+  <div class="ad-loading">
+    <span>Loading agent…</span>
+  </div>
+}

@@ -1,0 +1,14 @@
+<mat-card class="kpi-card" [style.--accent]="color()">
+  <div class="kpi-card__header">
+    <div class="kpi-card__icon-wrap">
+      <mat-icon>{{ icon() }}</mat-icon>
+    </div>
+    @if (trend()) {
+      <span class="kpi-card__trend" [class.up]="trend()! > 0" [class.down]="trend()! < 0">
+        {{ trend()! > 0 ? '+' : '' }}{{ trend() }}%
+      </span>
+    }
+  </div>
+  <div class="kpi-card__value">{{ value() }}</div>
+  <div class="kpi-card__label">{{ label() }}</div>
+</mat-card>

@@ -1,0 +1,9 @@
+<div class="cf" [class.cf--mono]="mono()">
+  @if (label()) { <span class="cf__label">{{ label() }}</span> }
+  <div class="cf__body">
+    <code>{{ value() }}</code>
+    <button mat-icon-button (click)="copy()" [matTooltip]="copied() ? 'Copied!' : 'Copy'">
+      <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+    </button>
+  </div>
+</div>

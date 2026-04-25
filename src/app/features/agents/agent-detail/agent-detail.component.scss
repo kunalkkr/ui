@@ -1,0 +1,222 @@
+:host { display: block; }
+
+/* ═══════════ HERO ═══════════ */
+.ad-hero {
+  background: linear-gradient(180deg, var(--vy-bg-surface) 0%, var(--vy-bg-elevated) 100%);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1.2fr) minmax(420px, 2fr) auto;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+@media (max-width: 1100px) {
+  .ad-hero { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* Identity */
+.ad-hero__id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ad-hero__hostname {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
+  color: var(--vy-text-primary);
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.ad-hero__hostname-text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ad-hero__dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  background: var(--vy-text-muted);
+}
+.ad-hero__dot--online {
+  background: var(--vy-success);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+.ad-hero__dot--degraded {
+  background: var(--vy-warning);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+.ad-hero__dot--offline,
+.ad-hero__dot--unresponsive {
+  background: var(--vy-error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+.ad-hero__meta {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  font-size: 12px; color: var(--vy-text-secondary);
+}
+.ad-hero__meta--sm {
+  font-size: 11px; color: var(--vy-text-muted); margin-top: 2px;
+}
+.ad-hero__id-text {
+  font-family: ui-monospace, monospace;
+}
+.ad-hero__chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--vy-bg-elevated); border: 1px solid var(--vy-border);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--vy-text-secondary);
+}
+.ad-hero__chip--accent {
+  color: var(--vy-primary);
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+/* Health ring + KPIs */
+.ad-hero__health { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.ad-hero__ring { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.ad-hero__ring svg { transform: rotate(-90deg); }
+.ad-hero__ring-bg { stroke: var(--vy-border); fill: none; stroke-width: 8; }
+.ad-hero__ring-fg {
+  stroke: var(--vy-success); fill: none; stroke-width: 8; stroke-linecap: round;
+  stroke-dasharray: 251;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.ad-hero__ring--warn .ad-hero__ring-fg { stroke: var(--vy-warning); }
+.ad-hero__ring--danger .ad-hero__ring-fg { stroke: var(--vy-error); }
+.ad-hero__ring-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.ad-hero__ring-pct { font-size: 20px; font-weight: 800; color: var(--vy-text-primary); }
+.ad-hero__ring-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--vy-text-muted); text-transform: uppercase; margin-top: 3px;
+}
+
+.ad-hero__kpis {
+  flex: 1; min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 22px;
+}
+@media (max-width: 640px) {
+  .ad-hero__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ad-hero__kpi { min-width: 0; }
+.ad-hero__kpi-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--vy-text-muted); font-weight: 600; margin-bottom: 2px;
+}
+.ad-hero__kpi-value {
+  font-size: 14px; font-weight: 700; color: var(--vy-text-primary);
+  line-height: 1.2;
+  display: flex; align-items: baseline; gap: 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ad-hero__kpi-value small { font-size: 10px; font-weight: 600; color: var(--vy-text-muted); }
+.ad-hero__kpi-value .text-warn { color: var(--vy-warning); }
+.text-warn { color: var(--vy-warning); }
+
+/* Actions */
+.ad-hero__actions {
+  display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+  align-items: center;
+}
+.ad-hero__primary { font-weight: 600; }
+
+/* ═══════════ TABS ═══════════ */
+.ad-tabs {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ad-tabs ::ng-deep .mat-mdc-tab-header {
+  border-bottom: 1px solid var(--vy-border);
+  padding: 4px 12px;
+  background: var(--vy-bg-surface);
+}
+.ad-tabs ::ng-deep .mat-mdc-tab-label-container { margin: 0; }
+.ad-tabs ::ng-deep .mat-mdc-tab {
+  min-width: auto;
+  padding: 0 18px;
+  height: 44px;
+  opacity: 1;
+  letter-spacing: 0.02em;
+}
+.ad-tabs ::ng-deep .mat-mdc-tab .mdc-tab__text-label {
+  font-size: 13px; font-weight: 600;
+  color: var(--vy-text-secondary);
+}
+.ad-tabs ::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+  color: var(--vy-primary);
+}
+.ad-tabs ::ng-deep .mat-mdc-tab-body-content {
+  overflow: visible; padding: 0;
+}
+
+/* Push the last tab (command history) to the far right + make it readable */
+.ad-tabs ::ng-deep .mat-mdc-tab-labels { align-items: center; }
+.ad-tabs ::ng-deep .mat-mdc-tab:last-of-type {
+  margin-left: auto;
+  padding: 0 14px;
+  border-left: 1px solid var(--vy-border);
+}
+.ad-tab-history {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--vy-text-secondary);
+  font-size: 13px; font-weight: 600;
+}
+.ad-tab-history mat-icon {
+  font-size: 18px; width: 18px; height: 18px;
+}
+.ad-tabs ::ng-deep .mat-mdc-tab.mdc-tab--active .ad-tab-history { color: var(--vy-primary); }
+
+/* Wrapper for tabs that stack multiple child components.
+ * Child tabs already self-pad, so no outer padding here — just provide
+ * a visual gap between stacked components by letting them flow. */
+.ad-pane {
+  display: flex; flex-direction: column;
+}
+
+/* ═══════════ SUB-NAV (pill tabs inside a parent tab) ═══════════ */
+.ad-subnav-wrap {
+  display: flex; flex-direction: column;
+}
+.ad-subnav {
+  display: flex; gap: 4px;
+  padding: 14px 20px 0;
+  border-bottom: 1px solid var(--vy-border);
+  overflow-x: auto;
+}
+.ad-subnav__tab {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px 11px;
+  font-size: 13px; font-weight: 600;
+  color: var(--vy-text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.ad-subnav__tab mat-icon {
+  font-size: 16px; width: 16px; height: 16px;
+}
+.ad-subnav__tab:hover { color: var(--vy-text-primary); }
+.ad-subnav__tab.active {
+  color: var(--vy-primary);
+  border-bottom-color: var(--vy-primary);
+}
+
+/* Body wrapper for sub-tabs that render a single standalone component
+ * (Discovered panel uses this; Monitors and SLA sub-tabs have their own
+ * padding inside services-tab/sla-tab components). */
+.ad-subnav__body {
+  padding: 20px;
+}
+
+/* Loading */
+.ad-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 240px;
+  color: var(--vy-text-muted);
+}

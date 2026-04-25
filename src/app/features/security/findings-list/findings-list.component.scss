@@ -1,0 +1,125 @@
+.findings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.findings-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--vy-text-primary);
+  margin: 0;
+}
+
+.filter-field { min-width: 140px; }
+
+// ─── Desktop table ───
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.full-width { width: 100%; }
+
+.description-hint {
+  font-size: 12px;
+  color: var(--vy-text-muted);
+  margin-top: 2px;
+}
+
+// ─── Mobile card list ───
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.list-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.list-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vy-text-primary);
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.list-card__desc {
+  font-size: 12px;
+  color: var(--vy-text-muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.list-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--vy-border);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--vy-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: var(--vy-text-muted);
+      flex-shrink: 0;
+    }
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px;
+  color: var(--vy-text-secondary);
+  font-size: 14px;
+}
+
+// ─── Visibility toggles ───
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: flex; flex-direction: column; }
+  .desktop-only { display: none; }
+
+  .findings-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .findings-header h3 {
+    font-size: 16px;
+  }
+
+  .filter-field {
+    min-width: 100%;
+  }
+}

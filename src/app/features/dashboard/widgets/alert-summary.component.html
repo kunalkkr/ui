@@ -1,0 +1,15 @@
+<mat-card class="alert-card">
+  <h3 class="card-title">Recent Alerts</h3>
+  @if (alerts().length === 0) {
+    <p class="no-alerts">No recent alerts</p>
+  }
+  @for (alert of alerts(); track alert.oid) {
+    <div class="alert-item">
+      <div class="alert-item__content">
+        <vy-severity-badge [severity]="alert.severity" />
+        <span class="alert-item__message">{{ alert.message }}</span>
+      </div>
+      <span class="alert-item__time">{{ alert.createdAt | relativeTime }}</span>
+    </div>
+  }
+</mat-card>

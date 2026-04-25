@@ -1,0 +1,239 @@
+<div class="sp">
+  <vy-page-header
+    title="Status Page"
+    subtitle="Publish a public uptime page for your services — branded, customisable, and indexable if you want."
+  ></vy-page-header>
+
+  @if (loading()) {
+    <div class="sp__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading status page config…</span>
+    </div>
+  } @else {
+    <!-- HERO STATE CARD -->
+    <div class="sp__hero" [class]="'sp__hero--' + state()">
+      <div class="sp__hero-icon">
+        @if (state() === 'live') { <mat-icon>public</mat-icon> }
+        @else if (state() === 'disabled') { <mat-icon>pause_circle</mat-icon> }
+        @else { <mat-icon>edit_note</mat-icon> }
+      </div>
+      <div class="sp__hero-body">
+        @if (state() === 'live') {
+          <div class="sp__hero-title">Your status page is live</div>
+          <div class="sp__hero-sub">Anyone with the link can see it right now.</div>
+        } @else if (state() === 'disabled') {
+          <div class="sp__hero-title">Status page is disabled</div>
+          <div class="sp__hero-sub">Config is saved but the public URL returns 404. Toggle "Published" on to go live.</div>
+        } @else {
+          <div class="sp__hero-title">No status page yet</div>
+          <div class="sp__hero-sub">Fill out the form below and click Create to publish a public page.</div>
+        }
+      </div>
+      @if (page()) {
+        <div class="sp__hero-actions">
+          <button mat-flat-button color="primary" (click)="openPublic()">
+            <mat-icon>open_in_new</mat-icon>
+            Open public page
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (page(); as p) {
+      <div class="sp__url">
+        <vy-copy-field [value]="publicUrl()" label="Public URL" [mono]="true"></vy-copy-field>
+      </div>
+    }
+
+    <form #f="ngForm" class="sp__grid" (ngSubmit)="save(f)">
+
+      <!-- LEFT: FORM -->
+      <div class="sp__col sp__col--form">
+
+        <!-- Identity -->
+        <section class="sp__card">
+          <div class="sp__card-head">
+            <mat-icon>link</mat-icon>
+            <h3>Identity</h3>
+            <span class="sp__card-sub">How the page is addressed and titled</span>
+          </div>
+          <div class="sp__card-body">
+            <mat-form-field appearance="outline" class="sp__full">
+              <mat-label>Slug</mat-label>
+              <input matInput required name="slug" [(ngModel)]="form.slug" pattern="[a-zA-Z0-9\-]+" />
+              <mat-hint>Letters, numbers, hyphens — no spaces. Lives at /s/&lt;slug&gt;.</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="sp__full">
+              <mat-label>Title</mat-label>
+              <input matInput required name="title" [(ngModel)]="form.title" maxlength="80" />
+              <mat-hint>Shown at the top of the public page. Max 80 chars.</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="sp__full">
+              <mat-label>Subtitle</mat-label>
+              <input matInput name="subtitle" [(ngModel)]="form.subtitle" maxlength="160" />
+              <mat-hint>Optional — shown under the title. Good place for a SLA commitment.</mat-hint>
+            </mat-form-field>
+          </div>
+        </section>
+
+        <!-- Branding -->
+        <section class="sp__card">
+          <div class="sp__card-head">
+            <mat-icon>palette</mat-icon>
+            <h3>Branding</h3>
+            <span class="sp__card-sub">Logo and primary accent</span>
+          </div>
+          <div class="sp__card-body">
+            <mat-form-field appearance="outline" class="sp__full">
+              <mat-label>Logo URL</mat-label>
+              <input matInput name="logoUrl" [(ngModel)]="form.logoUrl" type="url" />
+              <mat-hint>PNG / SVG. Use an HTTPS URL.</mat-hint>
+            </mat-form-field>
+
+            <div class="sp__color-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Primary color</mat-label>
+                <input matInput name="primaryColor" [(ngModel)]="form.primaryColor" placeholder="#22c55e" />
+              </mat-form-field>
+              <input
+                type="color"
+                class="sp__color-swatch"
+                [ngModel]="form.primaryColor || '#22c55e'"
+                (ngModelChange)="form.primaryColor = $event"
+                name="primaryColorPicker"
+                aria-label="Pick primary color"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Display -->
+        <section class="sp__card">
+          <div class="sp__card-head">
+            <mat-icon>visibility</mat-icon>
+            <h3>What to show</h3>
+            <span class="sp__card-sub">Control how much history visitors see</span>
+          </div>
+          <div class="sp__card-body">
+            <mat-form-field appearance="outline" class="sp__full">
+              <mat-label>Uptime history window</mat-label>
+              <mat-select name="showUptimeHistoryDays" [(ngModel)]="form.showUptimeHistoryDays">
+                <mat-option [value]="7">Last 7 days</mat-option>
+                <mat-option [value]="30">Last 30 days</mat-option>
+                <mat-option [value]="90">Last 90 days (recommended)</mat-option>
+                <mat-option [value]="365">Last 1 year</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="sp__toggle">
+              <mat-slide-toggle name="showIncidentHistory" [(ngModel)]="form.showIncidentHistory">
+                Show incident history
+              </mat-slide-toggle>
+              <span class="sp__toggle-hint">When off, only live incidents are visible — resolved ones disappear.</span>
+            </div>
+
+            <div class="sp__toggle">
+              <mat-slide-toggle name="enabled" [ngModel]="form.enabled" (ngModelChange)="toggleEnabled($event)">
+                Published
+              </mat-slide-toggle>
+              <span class="sp__toggle-hint">When off, the public URL returns 404 but your config is preserved.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="sp__actions">
+          @if (page()) {
+            <button mat-stroked-button color="warn" type="button" (click)="remove()">
+              <mat-icon>delete</mat-icon>
+              Remove page
+            </button>
+            <span class="sp__spacer"></span>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+              @if (saving()) { Saving… } @else { Save changes }
+            </button>
+          } @else {
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving() || !form.slug || !form.title">
+              <mat-icon>public</mat-icon>
+              @if (saving()) { Creating… } @else { Create status page }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- RIGHT: PREVIEW -->
+      <aside class="sp__col sp__col--preview">
+        <div class="sp__preview-label">Live preview</div>
+        <div class="sp__preview" [style.--accent]="form.primaryColor || '#22c55e'">
+          <div class="sp__preview-topbar" [class.sp__preview-topbar--light]="isLightColor(form.primaryColor)">
+            @if (form.logoUrl) {
+              <img [src]="form.logoUrl" class="sp__preview-logo" alt="" onerror="this.style.display='none'"/>
+            } @else {
+              <span class="sp__preview-logo sp__preview-logo--fallback">●</span>
+            }
+            <div class="sp__preview-heading">
+              <div class="sp__preview-title">{{ form.title || 'System Status' }}</div>
+              @if (form.subtitle) {
+                <div class="sp__preview-subtitle">{{ form.subtitle }}</div>
+              }
+            </div>
+          </div>
+
+          <div class="sp__preview-body">
+            <div class="sp__preview-banner">
+              <span class="sp__preview-dot"></span>
+              All systems operational
+            </div>
+
+            <div class="sp__preview-section">
+              <div class="sp__preview-section-head">
+                <span>Services</span>
+                <small>last {{ form.showUptimeHistoryDays || 90 }} days</small>
+              </div>
+              <div class="sp__preview-row">
+                <span>API</span>
+                <span class="sp__preview-status">● Operational</span>
+                <div class="sp__preview-bars"><span></span><span></span><span></span><span></span><span></span></div>
+                <span class="sp__preview-uptime">99.98%</span>
+              </div>
+              <div class="sp__preview-row">
+                <span>Dashboard</span>
+                <span class="sp__preview-status">● Operational</span>
+                <div class="sp__preview-bars"><span></span><span></span><span></span><span></span><span></span></div>
+                <span class="sp__preview-uptime">99.99%</span>
+              </div>
+              <div class="sp__preview-row">
+                <span>Webhooks</span>
+                <span class="sp__preview-status sp__preview-status--warn">● Degraded</span>
+                <div class="sp__preview-bars"><span></span><span class="warn"></span><span></span><span></span><span></span></div>
+                <span class="sp__preview-uptime">99.71%</span>
+              </div>
+            </div>
+
+            @if (form.showIncidentHistory) {
+              <div class="sp__preview-section">
+                <div class="sp__preview-section-head"><span>Past incidents</span></div>
+                <div class="sp__preview-incident">
+                  <small>2 days ago</small>
+                  <b>Elevated webhook latency</b>
+                  <p>Mitigated — queue backlog processed.</p>
+                </div>
+              </div>
+            }
+
+            <div class="sp__preview-footer">
+              <small>Powered by Vyomira · /s/{{ previewSlug() }}</small>
+            </div>
+          </div>
+        </div>
+
+        <p class="sp__preview-note">
+          This is an approximation of what visitors will see. The real page is rendered server-side
+          and includes live uptime data from your monitored services.
+        </p>
+      </aside>
+    </form>
+  }
+</div>

@@ -1,0 +1,29 @@
+.sa-login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: var(--vy-bg-primary);
+
+  &__card {
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    padding: 24px;
+  }
+
+  &__error {
+    color: var(--vy-error);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  &__mfa-hint {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+    margin-bottom: 16px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}

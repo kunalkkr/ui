@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Generate Report</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Report Type</mat-label>
+      <mat-select formControlName="reportType">
+        <mat-option value="security">Security</mat-option>
+        <mat-option value="billing">Billing</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="form.invalid || submitting()" (click)="onGenerate()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Generate
+    }
+  </button>
+</mat-dialog-actions>

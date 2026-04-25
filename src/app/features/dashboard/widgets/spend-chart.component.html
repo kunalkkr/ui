@@ -1,0 +1,6 @@
+<mat-card class="chart-card">
+  <h3 class="chart-title">Monthly Spend Trend</h3>
+  <div class="chart-container">
+    <canvas baseChart [datasets]="chartData.datasets" [labels]="chartData.labels" [options]="chartOptions" type="line"></canvas>
+  </div>
+</mat-card>

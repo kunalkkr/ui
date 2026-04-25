@@ -1,0 +1,88 @@
+<div class="ca">
+  <vy-page-header title="Cost Analytics" subtitle="Spend and usage across every tenant, provider, and region."></vy-page-header>
+
+  <div class="ca__filters">
+    <mat-form-field appearance="outline" class="ca__filter">
+      <mat-label>Tenant</mat-label>
+      <mat-select [value]="selectedTenantId()" (selectionChange)="onTenantChange($event.value)">
+        <mat-option [value]="ALL_TENANTS">All tenants</mat-option>
+        @for (t of tenants(); track t.oid) {
+          <mat-option [value]="t.oid">{{ t.companyName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (providers().length) {
+      <mat-form-field appearance="outline" class="ca__filter">
+        <mat-label>Cloud provider</mat-label>
+        <mat-select [value]="selectedProvider()" (selectionChange)="onProviderChange($event.value)">
+          <mat-option [value]="null">All providers</mat-option>
+          @for (p of providers(); track p.provider) {
+            <mat-option [value]="p.provider">{{ p.displayName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (accounts().length && !isAllTenants()) {
+      <mat-form-field appearance="outline" class="ca__filter">
+        <mat-label>Account</mat-label>
+        <mat-select [value]="selectedAccountId()" (selectionChange)="onAccountChange($event.value)">
+          <mat-option [value]="null">All accounts</mat-option>
+          @for (a of accounts(); track a.accountId) {
+            <mat-option [value]="a.accountId">{{ a.accountName }} ({{ a.region }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <div class="ca__scope">
+      <mat-icon>{{ isAllTenants() ? 'language' : 'business' }}</mat-icon>
+      <strong>{{ filterLabel() }}</strong>
+      @if (selectedProvider()) {
+        <span class="chip chip-info">{{ selectedProvider() }}</span>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="ca__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading analytics…</span>
+    </div>
+  }
+
+  @if (data(); as d) {
+    <vy-cost-summary-cards
+      [currentMonthSpend]="d.summary.currentMonthSpend"
+      [previousMonthSpend]="d.summary.previousMonthSpend"
+      [projectedMonthEnd]="d.summary.projectedMonthEnd"
+      [dailyAverage]="d.summary.dailyAverage"
+      [previousDailyAverage]="d.summary.previousMonthDailyAverage"
+      [changePercent]="d.summary.changePercent"
+    ></vy-cost-summary-cards>
+
+    <div class="ca__charts">
+      <mat-card class="ca__chart ca__chart--wide">
+        <mat-card-header><mat-card-title>Daily cost trend</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <vy-cost-trend-chart [trend]="d.dailyCostTrend" [anomalies]="d.costAnomalies"></vy-cost-trend-chart>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="ca__chart">
+        <mat-card-header><mat-card-title>Provider breakdown</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <vy-provider-breakdown-chart [providers]="d.providerBreakdown"></vy-provider-breakdown-chart>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="ca__chart">
+        <mat-card-header><mat-card-title>Top services</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <vy-top-services-chart [services]="d.topServices"></vy-top-services-chart>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

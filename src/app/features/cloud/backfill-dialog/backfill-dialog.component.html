@@ -1,0 +1,54 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="dialog-title__icon">history</mat-icon>
+  Sync Historical Data
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-subtitle">
+    Import billing history for <strong>{{ data.accountName || 'this account' }}</strong>
+    <span class="provider-chip">{{ data.providerName }}</span>
+  </p>
+
+  <div class="options-grid">
+    @for (option of options; track option.value) {
+      <button
+        class="option-card"
+        [class.option-card--selected]="selectedMonths() === option.value"
+        [class.option-card--recommended]="option.recommended"
+        (click)="select(option.value)">
+        <mat-icon class="option-card__icon">{{ option.icon }}</mat-icon>
+        <span class="option-card__label">{{ option.label }}</span>
+        <span class="option-card__desc">{{ option.description }}</span>
+        @if (option.recommended) {
+          <span class="option-card__badge">Recommended</span>
+        }
+        @if (selectedMonths() === option.value) {
+          <mat-icon class="option-card__check">check_circle</mat-icon>
+        }
+      </button>
+    }
+  </div>
+
+  <div class="info-banner">
+    <mat-icon class="info-banner__icon">info</mat-icon>
+    <span>Data will be fetched in the background. You can track progress from the cloud accounts list.</span>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close [disabled]="submitting()">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    (click)="onSync()"
+    [disabled]="submitting()">
+    @if (submitting()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      <ng-container>
+        <mat-icon>sync</mat-icon>
+        Start Sync
+      </ng-container>
+    }
+  </button>
+</mat-dialog-actions>

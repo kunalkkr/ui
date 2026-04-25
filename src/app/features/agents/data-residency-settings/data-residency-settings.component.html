@@ -1,0 +1,36 @@
+<vy-page-header title="Data Residency" subtitle="Control which AWS regions your agents are allowed to operate in">
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="saving()">
+    <mat-icon>save</mat-icon> {{ saving() ? 'Saving...' : 'Save Settings' }}
+  </button>
+</vy-page-header>
+
+<div class="settings-card">
+  <div class="enforce-row">
+    <div>
+      <h4>Enforce Data Residency</h4>
+      <p>When enabled, agents in unapproved regions will be rejected during registration and heartbeat.</p>
+    </div>
+    <mat-slide-toggle [checked]="enforce()" (change)="enforce.set($event.checked)" />
+  </div>
+</div>
+
+<div class="settings-card">
+  <h4>Allowed Regions</h4>
+  <p class="desc">Select the AWS regions where your agents are permitted to run.</p>
+
+  <div class="region-chips">
+    @for (region of allRegions; track region.value) {
+      <button class="region-chip" [class.selected]="isSelected(region.value)"
+              (click)="toggleRegion(region.value)">
+        @if (isSelected(region.value)) {
+          <mat-icon>check</mat-icon>
+        }
+        {{ region.label }}
+      </button>
+    }
+  </div>
+
+  @if (selectedRegions().length > 0) {
+    <p class="selected-count">{{ selectedRegions().length }} region(s) selected</p>
+  }
+</div>

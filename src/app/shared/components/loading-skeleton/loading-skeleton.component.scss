@@ -1,0 +1,28 @@
+.skeleton { padding: 16px; }
+.skeleton--card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.skeleton--row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vy-border);
+}
+.skeleton__line {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--vy-bg-elevated) 25%, rgba(100,116,139,0.2) 50%, var(--vy-bg-elevated) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.skeleton__line--short { width: 30%; }
+.skeleton__line--medium { width: 60%; }
+.skeleton__line--large { width: 50%; height: 28px; }
+.skeleton__line--full { width: 100%; }
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

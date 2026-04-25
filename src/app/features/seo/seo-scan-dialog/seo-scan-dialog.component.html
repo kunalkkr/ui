@@ -1,0 +1,46 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="dialog-title__icon">radar</mat-icon>
+  New SEO Scan
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-description">
+    Enter a URL to scan for performance, SEO, security headers and SSL certificate health.
+  </p>
+
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Website URL</mat-label>
+      <mat-icon matPrefix class="input-icon">language</mat-icon>
+      <input
+        matInput
+        formControlName="url"
+        placeholder="https://example.com"
+        (keydown.enter)="onScan()"
+      />
+      @if (form.get('url')?.hasError('required') && form.get('url')?.touched) {
+        <mat-error>URL is required</mat-error>
+      } @else if (form.get('url')?.hasError('invalidUrl') && form.get('url')?.touched) {
+        <mat-error>Enter a valid URL starting with http:// or https://</mat-error>
+      }
+      <mat-hint>Headers &amp; SSL results are instant. Lighthouse scores take a moment.</mat-hint>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close class="cancel-btn">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    class="submit-btn"
+    [disabled]="form.invalid || submitting()"
+    (click)="onScan()"
+  >
+    @if (submitting()) {
+      <mat-spinner diameter="18" /> Scanning...
+    } @else {
+      Run Scan
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,35 @@
+.pref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.pref-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 20px;
+
+  .pref-title {
+    font-weight: 600;
+    color: var(--vy-text-primary);
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+}
+
+.pref-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  span {
+    color: var(--vy-text-secondary);
+    font-size: 0.85rem;
+  }
+}

@@ -1,0 +1,47 @@
+@if (open()) {
+  <div class="cmdk-backdrop" (click)="close()">
+    <div class="cmdk-shell" (click)="$event.stopPropagation()">
+      <div class="cmdk-search">
+        <mat-icon>search</mat-icon>
+        <input
+          #searchInput
+          type="text"
+          [(ngModel)]="query"
+          (ngModelChange)="onQuery($event)"
+          placeholder="Jump to tenant, license, admin, or action…"
+          autofocus
+        />
+        <kbd>esc</kbd>
+      </div>
+      <div class="cmdk-list">
+        @if (filtered().length === 0) {
+          <div class="cmdk-empty">No matches. Try another keyword.</div>
+        }
+        @for (group of grouped(); track group.name) {
+          <div class="cmdk-group">
+            <div class="cmdk-group__head">{{ group.name }}</div>
+            @for (item of group.items; track item.label) {
+              <button
+                type="button"
+                class="cmdk-row"
+                [class.active]="isActive(group, item)"
+                (click)="run(item)"
+                (mouseenter)="setActive(group, item)"
+              >
+                @if (item.icon) {
+                  <mat-icon>{{ item.icon }}</mat-icon>
+                }
+                <span class="cmdk-row__label">{{ item.label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="cmdk-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+}

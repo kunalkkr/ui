@@ -1,0 +1,75 @@
+:host { display: block; }
+
+.ll { display: grid; place-items: center; padding: 40px 20px; min-height: 60vh; }
+.ll__card {
+  width: 100%; max-width: 560px;
+  background: var(--vy-bg-surface);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 16px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 20px 40px -20px rgba(99,102,241,0.3);
+}
+.ll__icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: grid; place-items: center; margin: 0 auto 16px;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+.ll__icon mat-icon {
+  font-size: 28px; width: 28px; height: 28px;
+  color: var(--vy-primary);
+}
+.ll__title {
+  margin: 0 0 8px;
+  font-size: 22px; font-weight: 800; letter-spacing: -0.01em;
+  color: var(--vy-text-primary);
+}
+.ll__sub {
+  margin: 0 auto 20px;
+  font-size: 14px; color: var(--vy-text-secondary); line-height: 1.55;
+  max-width: 420px;
+}
+
+.ll__badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; margin-bottom: 20px;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.35);
+  border-radius: 999px;
+  font-size: 12px; color: var(--vy-text-secondary);
+}
+.ll__badge-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--vy-text-muted);
+}
+.ll__badge-tier {
+  font-size: 12px; font-weight: 800; color: var(--vy-primary); letter-spacing: 0.02em;
+}
+.ll__badge-up {
+  font-size: 11px; color: var(--vy-text-muted);
+}
+
+.ll__features {
+  list-style: none; margin: 0 0 24px; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; text-align: left;
+}
+@media (max-width: 520px) { .ll__features { grid-template-columns: 1fr; } }
+.ll__features li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px;
+  background: var(--vy-bg-elevated);
+  border: 1px solid var(--vy-border);
+  border-radius: 8px;
+  font-size: 12.5px; color: var(--vy-text-secondary);
+}
+.ll__features li mat-icon {
+  color: var(--vy-success);
+  font-size: 16px; width: 16px; height: 16px; flex-shrink: 0;
+}
+
+.ll__actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.ll__footnote {
+  margin: 18px 0 0; font-size: 11px; color: var(--vy-text-muted);
+}

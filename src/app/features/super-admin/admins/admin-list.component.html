@@ -1,0 +1,136 @@
+<div class="al">
+  <div class="al__top">
+    <vy-page-header title="Admin Users" subtitle="Platform administrators and their permissions"></vy-page-header>
+    <div class="al__top-actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      @if (tokenService.hasSAPermission(SaPermission.SA_ADMIN_CREATE)) {
+        <button mat-flat-button color="primary" (click)="openCreate()">
+          <mat-icon>person_add</mat-icon>
+          Invite admin
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="al__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading admins…</span>
+    </div>
+  } @else if (admins().length === 0) {
+    <vy-empty-state
+      icon="admin_panel_settings"
+      title="No admin users"
+      message="Invite a super-admin to co-manage the platform."
+    ></vy-empty-state>
+  } @else {
+    <!-- Desktop table -->
+    <div class="al__table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>MFA</th>
+            <th>Status</th>
+            <th>Last login</th>
+            <th class="al__col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of admins(); track a.oid) {
+            <tr>
+              <td>
+                <div class="al__user">
+                  <div class="al__avatar">{{ initials(a.name) }}</div>
+                  <div>
+                    <div class="al__name">{{ a.name }}</div>
+                    <div class="al__email">{{ a.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="chip" [class]="roleChipClass(a.role.code)">{{ roleLabel(a.role.code) }}</span>
+              </td>
+              <td>
+                @if (a.mfaEnabled) {
+                  <span class="al__mfa-on" matTooltip="MFA enabled">
+                    <mat-icon>verified_user</mat-icon>
+                  </span>
+                } @else {
+                  <span class="al__mfa-off" matTooltip="MFA disabled">
+                    <mat-icon>shield</mat-icon>
+                  </span>
+                }
+              </td>
+              <td>
+                <span class="chip" [class]="a.active ? 'chip-success' : 'chip-muted'">
+                  <span class="chip__dot"></span>{{ a.active ? 'ACTIVE' : 'INACTIVE' }}
+                </span>
+              </td>
+              <td class="al__muted">{{ a.lastLoginAt ? (a.lastLoginAt | date:'MMM d, y, h:mm a') : 'Never' }}</td>
+              <td class="al__col-actions">
+                <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Actions">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  @if (tokenService.hasSAPermission(SaPermission.SA_ADMIN_UPDATE)) {
+                    <button mat-menu-item (click)="openEdit(a)">
+                      <mat-icon>edit</mat-icon> Edit
+                    </button>
+                  }
+                  @if (tokenService.hasSAPermission(SaPermission.SA_ADMIN_DEACTIVATE) && a.active) {
+                    <button mat-menu-item (click)="deactivate(a)">
+                      <mat-icon>block</mat-icon> Deactivate
+                    </button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="al__cards">
+      @for (a of admins(); track a.oid) {
+        <div class="al__card">
+          <div class="al__card-head">
+            <div class="al__avatar">{{ initials(a.name) }}</div>
+            <div class="al__card-info">
+              <div class="al__name">{{ a.name }}</div>
+              <div class="al__email">{{ a.email }}</div>
+            </div>
+            <span class="chip" [class]="roleChipClass(a.role.code)">{{ roleLabel(a.role.code) }}</span>
+          </div>
+          <div class="al__card-meta">
+            <span class="chip" [class]="a.active ? 'chip-success' : 'chip-muted'">{{ a.active ? 'ACTIVE' : 'INACTIVE' }}</span>
+            @if (a.mfaEnabled) {
+              <span class="al__mfa-on"><mat-icon>verified_user</mat-icon>MFA</span>
+            }
+          </div>
+          <div class="al__card-actions">
+            @if (tokenService.hasSAPermission(SaPermission.SA_ADMIN_UPDATE)) {
+              <button mat-stroked-button (click)="openEdit(a)"><mat-icon>edit</mat-icon> Edit</button>
+            }
+            @if (tokenService.hasSAPermission(SaPermission.SA_ADMIN_DEACTIVATE) && a.active) {
+              <button mat-stroked-button color="warn" (click)="deactivate(a)"><mat-icon>block</mat-icon> Deactivate</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50]"
+      [pageIndex]="page"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  }
+</div>

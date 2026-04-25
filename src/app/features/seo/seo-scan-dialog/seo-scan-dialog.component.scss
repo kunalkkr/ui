@@ -1,0 +1,59 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.dialog-title__icon {
+  color: var(--vy-primary);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.dialog-content {
+  padding-top: 8px;
+}
+
+.dialog-description {
+  font-size: 13px;
+  color: var(--vy-text-secondary);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.full-width {
+  width: 100%;
+  min-width: 340px;
+}
+
+@media (max-width: 600px) {
+  .full-width { min-width: unset; }
+  .submit-btn { min-width: 0; }
+}
+
+.input-icon {
+  color: var(--vy-text-muted);
+  margin-right: 4px;
+}
+
+.dialog-actions {
+  padding: 12px 24px 16px;
+  gap: 8px;
+}
+
+.cancel-btn {
+  color: var(--vy-text-secondary);
+}
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  min-width: 120px;
+  justify-content: center;
+}

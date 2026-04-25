@@ -1,0 +1,77 @@
+.activate-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  padding: 48px 32px;
+  text-align: center;
+  max-width: 500px;
+  margin: 40px auto;
+
+  .activate-icon { font-size: 48px; width: 48px; height: 48px; color: var(--vy-primary); margin-bottom: 12px; }
+  h3 { color: var(--vy-text-primary); margin-bottom: 8px; }
+  p { color: var(--vy-text-secondary); }
+}
+
+.license-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.license-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .card-label { font-size: 0.75rem; color: var(--vy-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-value { font-size: 1.1rem; font-weight: 600; color: var(--vy-text-primary); }
+  .card-sub { font-size: 0.8rem; color: var(--vy-text-muted); }
+
+  &.expiry-warn { border-color: var(--vy-warning); .card-sub { color: var(--vy-warning); } }
+  &.expiry-critical { border-color: var(--vy-error); .card-sub { color: var(--vy-error); font-weight: 600; } }
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+.text-sm { font-size: 0.8rem; }
+
+.seat-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 20px;
+  margin-bottom: 24px;
+
+  .seat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .seat-title { font-weight: 600; color: var(--vy-text-primary); }
+  .seat-count { font-weight: 700; color: var(--vy-primary); font-size: 1.1rem; }
+  .seat-available { font-size: 0.8rem; color: var(--vy-text-muted); margin-top: 8px; display: block; }
+}
+
+.section-title { font-size: 1rem; font-weight: 600; color: var(--vy-text-primary); margin-bottom: 12px; }
+
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  overflow: hidden;
+}
+.full-width { width: 100%; }
+
+.copy-btn {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.copy-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}

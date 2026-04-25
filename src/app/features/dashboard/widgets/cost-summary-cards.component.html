@@ -1,0 +1,53 @@
+<div class="cost-cards">
+  <!-- Current Month Spend -->
+  <div class="cost-card cost-card--primary">
+    <div class="cost-card__header">
+      <div class="cost-card__icon-wrap cost-card__icon-wrap--primary">
+        <mat-icon>payments</mat-icon>
+      </div>
+      <span class="cost-card__trend" [class.up]="changePercent() > 0" [class.down]="changePercent() < 0" [class.flat]="changePercent() === 0">
+        <mat-icon>{{ changePercent() > 0 ? 'trending_up' : changePercent() < 0 ? 'trending_down' : 'trending_flat' }}</mat-icon>
+        {{ changePercent() > 0 ? '+' : '' }}{{ changePercent() | number:'1.1-1' }}%
+      </span>
+    </div>
+    <div class="cost-card__value">{{ currentMonthSpend() | currencyFormat }}</div>
+    <div class="cost-card__label">Current Month Spend</div>
+    <div class="cost-card__sub">vs {{ previousMonthSpend() | currencyFormat }} last month</div>
+  </div>
+
+  <!-- Projected Month End -->
+  <div class="cost-card">
+    <div class="cost-card__header">
+      <div class="cost-card__icon-wrap cost-card__icon-wrap--secondary">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+    </div>
+    <div class="cost-card__value">{{ projectedMonthEnd() | currencyFormat }}</div>
+    <div class="cost-card__label">Projected Month End</div>
+    <div class="cost-card__sub">Based on current daily average</div>
+  </div>
+
+  <!-- Daily Average -->
+  <div class="cost-card">
+    <div class="cost-card__header">
+      <div class="cost-card__icon-wrap cost-card__icon-wrap--accent">
+        <mat-icon>speed</mat-icon>
+      </div>
+    </div>
+    <div class="cost-card__value">{{ dailyAverage() | currencyFormat }}</div>
+    <div class="cost-card__label">Daily Average</div>
+    <div class="cost-card__sub">vs {{ previousDailyAverage() | currencyFormat }} last month</div>
+  </div>
+
+  <!-- Previous Month Total -->
+  <div class="cost-card">
+    <div class="cost-card__header">
+      <div class="cost-card__icon-wrap cost-card__icon-wrap--muted">
+        <mat-icon>history</mat-icon>
+      </div>
+    </div>
+    <div class="cost-card__value">{{ previousMonthSpend() | currencyFormat }}</div>
+    <div class="cost-card__label">Previous Month Total</div>
+    <div class="cost-card__sub">Full month reference</div>
+  </div>
+</div>

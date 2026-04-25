@@ -1,0 +1,225 @@
+<vy-page-header title="SEO & Web Health" subtitle="Lighthouse scans and web performance monitoring">
+  <button
+    mat-flat-button
+    color="primary"
+    class="scan-btn"
+    *vyHasPermission="scanPermission"
+    (click)="openScanDialog()"
+  >
+    <mat-icon>radar</mat-icon>
+    New Scan
+  </button>
+</vy-page-header>
+
+@if (loading()) {
+  <div class="skeleton-grid">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="skeleton-card">
+        <div class="skeleton-line skeleton-line--short"></div>
+        <div class="skeleton-line skeleton-line--wide"></div>
+        <div class="skeleton-line skeleton-line--medium"></div>
+      </div>
+    }
+  </div>
+} @else if (results().length === 0) {
+  <div class="empty-wrapper">
+    <vy-empty-state
+      icon="language"
+      title="No scans yet"
+      message="Run your first SEO scan to monitor website performance, headers, and SSL health"
+      actionLabel="Run First Scan"
+      (action)="openScanDialog()"
+    />
+  </div>
+} @else {
+  <!-- Summary Cards -->
+  @if (latestScan(); as latest) {
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-card__icon-wrap summary-card__icon-wrap--perf">
+          <mat-icon>speed</mat-icon>
+        </div>
+        <div class="summary-card__body">
+          <span class="summary-card__label">Performance</span>
+          @if (isProcessing(latest)) {
+            <span class="summary-card__value summary-card__value--processing">Processing...</span>
+          } @else if (isFailed(latest)) {
+            <span class="summary-card__value summary-card__value--failed">Scan Failed</span>
+          } @else {
+            <span class="summary-card__value" [class]="getValueClass(latest.performanceScore)">
+              {{ latest.performanceScore }}<small>/100</small>
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-card__icon-wrap summary-card__icon-wrap--seo">
+          <mat-icon>travel_explore</mat-icon>
+        </div>
+        <div class="summary-card__body">
+          <span class="summary-card__label">SEO Score</span>
+          @if (isProcessing(latest)) {
+            <span class="summary-card__value summary-card__value--processing">Processing...</span>
+          } @else if (isFailed(latest)) {
+            <span class="summary-card__value summary-card__value--failed">Scan Failed</span>
+          } @else {
+            <span class="summary-card__value" [class]="getValueClass(latest.seoScore)">
+              {{ latest.seoScore }}<small>/100</small>
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-card__icon-wrap summary-card__icon-wrap--headers">
+          <mat-icon>security</mat-icon>
+        </div>
+        <div class="summary-card__body">
+          <span class="summary-card__label">Headers</span>
+          <span class="summary-card__value" [class]="getValueClass(latest.headersScore)">
+            {{ latest.headersScore }}<small>/100</small>
+            <span class="grade-chip" [style.color]="getGradeColor(latest.headersGrade)">{{ latest.headersGrade }}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-card__icon-wrap" [class]="'summary-card__icon-wrap--' + getSslStatusKey(latest)">
+          <mat-icon>{{ latest.sslValid ? 'lock' : 'lock_open' }}</mat-icon>
+        </div>
+        <div class="summary-card__body">
+          <span class="summary-card__label">SSL Certificate</span>
+          <span class="summary-card__value" [class]="'value--' + getSslStatusKey(latest)">
+            {{ getSslLabel(latest) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- History Table -->
+  <div class="table-section">
+    <div class="table-header">
+      <h3 class="table-title">Scan History</h3>
+      <button mat-icon-button (click)="loadData()" [disabled]="loading()" class="refresh-btn" matTooltip="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" class="full-width">
+        <!-- URL -->
+        <ng-container matColumnDef="url">
+          <th mat-header-cell *matHeaderCellDef>URL</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="url-cell">{{ row.url }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Performance -->
+        <ng-container matColumnDef="performanceScore">
+          <th mat-header-cell *matHeaderCellDef>Performance</th>
+          <td mat-cell *matCellDef="let row">
+            @if (isProcessing(row)) {
+              <span class="processing-badge">
+                <mat-spinner diameter="14" />
+                Processing
+              </span>
+            } @else if (isFailed(row)) {
+              <span class="failed-badge">
+                <mat-icon class="failed-badge__icon">error_outline</mat-icon>
+                Failed
+              </span>
+            } @else {
+              <span class="score-pill" [class]="getScoreClass(row.performanceScore)">
+                {{ row.performanceScore }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- SEO -->
+        <ng-container matColumnDef="seoScore">
+          <th mat-header-cell *matHeaderCellDef>SEO</th>
+          <td mat-cell *matCellDef="let row">
+            @if (isProcessing(row)) {
+              <span class="processing-badge">
+                <mat-spinner diameter="14" />
+                Processing
+              </span>
+            } @else if (isFailed(row)) {
+              <span class="failed-badge">
+                <mat-icon class="failed-badge__icon">error_outline</mat-icon>
+                Failed
+              </span>
+            } @else {
+              <span class="score-pill" [class]="getScoreClass(row.seoScore)">
+                {{ row.seoScore }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Headers -->
+        <ng-container matColumnDef="headersScore">
+          <th mat-header-cell *matHeaderCellDef>Headers</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="score-pill" [class]="getScoreClass(row.headersScore)">
+              {{ row.headersScore }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Grade -->
+        <ng-container matColumnDef="headersGrade">
+          <th mat-header-cell *matHeaderCellDef>Grade</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="grade-badge" [style.background]="getGradeColor(row.headersGrade) + '18'" [style.color]="getGradeColor(row.headersGrade)">
+              {{ row.headersGrade }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- SSL -->
+        <ng-container matColumnDef="sslValid">
+          <th mat-header-cell *matHeaderCellDef>SSL</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="ssl-badge" [class]="'ssl-badge--' + getSslStatusKey(row)">
+              <mat-icon class="ssl-badge__icon">{{ row.sslValid ? 'verified_user' : 'gpp_bad' }}</mat-icon>
+              {{ getSslLabel(row) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Scanned -->
+        <ng-container matColumnDef="scanDate">
+          <th mat-header-cell *matHeaderCellDef>Scanned</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="time-cell">{{ row.scanDate | relativeTime }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <div class="actions-cell">
+              @if (tokenService.hasPermission(Permission.SEO_SCAN)) {
+                <button mat-icon-button matTooltip="Rescan" (click)="rescan(row.oid)">
+                  <mat-icon>refresh</mat-icon>
+                </button>
+                <button mat-icon-button matTooltip="Delete" color="warn" (click)="deleteScan(row)">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  </div>
+}

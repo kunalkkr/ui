@@ -1,0 +1,192 @@
+<div class="lm">
+  <div class="lm__top">
+    <vy-page-header title="Licenses &amp; Plans" subtitle="Issue, renew, suspend, or revoke — and see every claimed seat."></vy-page-header>
+    <div class="lm__top-actions">
+      <button mat-stroked-button (click)="loadLicenses()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      @if (tokenService.hasSAPermission(SaPermission.SA_LICENSE_CREATE)) {
+        <button mat-flat-button color="primary" (click)="openCreate()">
+          <mat-icon>add</mat-icon>
+          Issue license
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="lm__filters">
+    <div class="lm__search">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search key or plan…"
+      />
+      @if (searchTerm) {
+        <button mat-icon-button (click)="searchTerm=''">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <div class="lm__chips">
+      <button class="lm__chip" [class.active]="statusFilter()==='all'" (click)="statusFilter.set('all')">All · {{ counts().all }}</button>
+      <button class="lm__chip" [class.active]="statusFilter()==='ACTIVE'" (click)="statusFilter.set('ACTIVE')">Active · {{ counts().ACTIVE }}</button>
+      <button class="lm__chip" [class.active]="statusFilter()==='EXPIRED'" (click)="statusFilter.set('EXPIRED')">Expired · {{ counts().EXPIRED }}</button>
+      <button class="lm__chip" [class.active]="statusFilter()==='SUSPENDED'" (click)="statusFilter.set('SUSPENDED')">Suspended · {{ counts().SUSPENDED }}</button>
+      <button class="lm__chip" [class.active]="statusFilter()==='REVOKED'" (click)="statusFilter.set('REVOKED')">Revoked · {{ counts().REVOKED }}</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="lm__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading licenses…</span>
+    </div>
+  } @else if (filtered().length === 0) {
+    <vy-empty-state
+      icon="vpn_key"
+      title="No licenses"
+      [message]="licenses().length === 0 ? 'Issue a license to get started.' : 'No licenses match this filter.'"
+    ></vy-empty-state>
+  } @else {
+    <div class="lm__table">
+      <table>
+        <thead>
+          <tr>
+            <th>License key</th>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Seats</th>
+            <th>Expiry</th>
+            <th class="lm__col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of filtered(); track l.oid) {
+            <tr
+              [class.expanded]="expandedLicense()?.oid === l.oid"
+              (click)="openSeats(l)"
+            >
+              <td>
+                <div class="lm__key">
+                  <code>{{ l.licenseKey }}</code>
+                  <button mat-icon-button class="lm__copy" (click)="$event.stopPropagation(); copyKey(l.licenseKey)" matTooltip="Copy">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              </td>
+              <td><strong>{{ l.plan }}</strong></td>
+              <td>
+                <span class="chip" [class]="statusClass(l.status)">
+                  <span class="chip__dot"></span>{{ l.status }}
+                </span>
+              </td>
+              <td>
+                <div class="lm__seats">
+                  <div class="lm__seats-row">
+                    <strong>{{ l.usedSeats }}</strong> / {{ l.maxSeats }}
+                  </div>
+                  <div class="lm__bar">
+                    <div class="lm__bar-fill" [style.width.%]="seatPct(l)" [class.warn]="seatPct(l) >= 85"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div>{{ l.expiresAt | slice:0:10 }}</div>
+                @let days = daysUntilExpiry(l.expiresAt);
+                @if (days < 0) {
+                  <small class="lm__expired">expired {{ -days }}d ago</small>
+                } @else if (days < 30) {
+                  <small class="lm__soon">in {{ days }}d</small>
+                } @else {
+                  <small class="lm__muted">in {{ days }}d</small>
+                }
+              </td>
+              <td class="lm__col-actions" (click)="$event.stopPropagation()">
+                <button mat-icon-button [matMenuTriggerFor]="rowMenu" matTooltip="Actions">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #rowMenu="matMenu">
+                  <button mat-menu-item (click)="openSeats(l)">
+                    <mat-icon>group</mat-icon> {{ expandedLicense()?.oid === l.oid ? 'Close seats' : 'View seats' }}
+                  </button>
+                  <button mat-menu-item (click)="copyKey(l.licenseKey)">
+                    <mat-icon>content_copy</mat-icon> Copy key
+                  </button>
+                  @if (l.status === 'ACTIVE' && tokenService.hasSAPermission(SaPermission.SA_LICENSE_SUSPEND)) {
+                    <button mat-menu-item (click)="suspend(l)">
+                      <mat-icon>pause_circle</mat-icon> Suspend
+                    </button>
+                  }
+                  @if (l.status === 'SUSPENDED') {
+                    <button mat-menu-item (click)="reactivate(l)">
+                      <mat-icon>play_circle</mat-icon> Reactivate
+                    </button>
+                  }
+                  @if (l.status !== 'REVOKED' && tokenService.hasSAPermission(SaPermission.SA_LICENSE_REVOKE)) {
+                    <button mat-menu-item (click)="revoke(l)">
+                      <mat-icon color="warn">block</mat-icon> Revoke
+                    </button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+
+            @if (expandedLicense()?.oid === l.oid) {
+              <tr class="lm__drawer">
+                <td colspan="6">
+                  <div class="lm__drawer-head">
+                    <mat-icon>group</mat-icon>
+                    <strong>Claimed seats</strong>
+                    <span class="lm__muted">({{ expandedSeats().length }} of {{ l.maxSeats }})</span>
+                    <span class="lm__spacer"></span>
+                    <button mat-icon-button (click)="closeSeats()" matTooltip="Close">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                  @if (expandedLoading()) {
+                    <div class="lm__state"><mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner><span>Loading seats…</span></div>
+                  } @else if (expandedSeats().length === 0) {
+                    <div class="lm__drawer-empty">No seats claimed yet.</div>
+                  } @else {
+                    <table class="lm__seats-table">
+                      <thead>
+                        <tr>
+                          <th>Agent</th>
+                          <th>Hostname</th>
+                          <th>IP</th>
+                          <th>Fingerprint</th>
+                          <th>Claimed</th>
+                          <th>Last heartbeat</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (seat of expandedSeats(); track seat.oid) {
+                          <tr>
+                            <td>{{ seat.agentLabel || '—' }}</td>
+                            <td>{{ seat.hostname }}</td>
+                            <td class="lm__muted">{{ seat.ipAddress }}</td>
+                            <td class="lm__fingerprint">{{ seat.hardwareFingerprint.slice(0, 12) }}…</td>
+                            <td class="lm__muted">{{ seat.claimedAt | slice:0:10 }}</td>
+                            <td class="lm__muted">{{ seat.lastHeartbeatAt | slice:0:16 }}</td>
+                            <td>
+                              <button mat-icon-button (click)="releaseSeat(seat)" matTooltip="Force release">
+                                <mat-icon>link_off</mat-icon>
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

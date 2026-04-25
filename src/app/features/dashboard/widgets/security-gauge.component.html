@@ -1,0 +1,26 @@
+<mat-card class="chart-card">
+  <h3 class="chart-title">Security Score</h3>
+  <div class="gauge-container">
+    <div class="score-display">
+      <span class="score-value">{{ score() }}</span>
+      <span class="score-grade">Grade {{ grade() }}</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas baseChart [datasets]="chartData.datasets" [labels]="chartData.labels" [options]="chartOptions" type="doughnut"></canvas>
+    </div>
+  </div>
+  @if (hasDistribution) {
+    <div class="severity-breakdown">
+      @for (entry of distributionEntries; track entry.key) {
+        <div class="severity-row">
+          <span class="severity-dot" [style.background]="getSeverityColor(entry.key)"></span>
+          <span class="severity-label">{{ entry.key }}</span>
+          <span class="severity-count">{{ entry.value }}</span>
+          <div class="severity-bar">
+            <div class="severity-bar__fill" [style.width.%]="getSeverityPercent(entry.value)" [style.background]="getSeverityColor(entry.key)"></div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</mat-card>

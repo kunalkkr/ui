@@ -1,0 +1,51 @@
+<header class="header" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <div class="header__left">
+    <button mat-icon-button (click)="toggleSidebar.emit()" matTooltip="Toggle sidebar">
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+
+  <div class="header__right">
+    @if (showSeatPill()) {
+      <a class="header__seat-pill"
+         [class]="'header__seat-pill--' + seatPillTone()"
+         routerLink="/plans"
+         matTooltip="View plan">
+        <mat-icon>vpn_key</mat-icon>
+        <span>{{ seatPillText() }}</span>
+      </a>
+    }
+
+    <button mat-icon-button (click)="themeService.toggle()" matTooltip="Toggle theme">
+      <mat-icon>{{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <button class="header__avatar" [matMenuTriggerFor]="userMenu" matTooltip="Account">
+      <span>{{ userInitials() }}</span>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <div class="user-menu__header">
+        <div class="user-menu__email">{{ authStore.email() }}</div>
+        <div class="user-menu__role">{{ authStore.role() }}</div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="/plans">
+        <mat-icon>diamond</mat-icon>
+        <span>My plan</span>
+      </button>
+      <button mat-menu-item routerLink="/settings/license">
+        <mat-icon>vpn_key</mat-icon>
+        <span>License</span>
+      </button>
+      <button mat-menu-item routerLink="/settings/notifications">
+        <mat-icon>notifications</mat-icon>
+        <span>Notifications</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  </div>
+</header>

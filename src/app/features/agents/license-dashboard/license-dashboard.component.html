@@ -1,0 +1,103 @@
+<vy-page-header title="License" subtitle="Manage your Vyomira license and agent seats">
+</vy-page-header>
+
+@if (noLicense() && !license()) {
+  <!-- Activate License Form -->
+  <div class="activate-card">
+    <mat-icon class="activate-icon">vpn_key</mat-icon>
+    <h3>Activate License</h3>
+    <p>Enter your Vyomira license key to get started.</p>
+    <div class="flex gap-3 items-end mt-4">
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>License Key</mat-label>
+        <input matInput [(ngModel)]="licenseKey" placeholder="VYO-PRO-2026-XXXXXXXXXXXX" />
+      </mat-form-field>
+      <button mat-flat-button color="primary" (click)="activate()" [disabled]="!licenseKey.trim() || activating()">
+        {{ activating() ? 'Activating...' : 'Activate' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (license(); as l) {
+  <!-- License Info Cards -->
+  <div class="license-grid">
+    <div class="license-card">
+      <span class="card-label">License Key</span>
+      <span class="card-value mono">
+        {{ l.licenseKey }}
+        <button mat-icon-button matTooltip="Copy" class="copy-btn" (click)="copyKey(l.licenseKey)">
+          <mat-icon class="copy-icon">content_copy</mat-icon>
+        </button>
+      </span>
+    </div>
+    <div class="license-card">
+      <span class="card-label">Plan</span>
+      <span class="card-value">{{ l.plan }}</span>
+    </div>
+    <div class="license-card">
+      <span class="card-label">Status</span>
+      <vy-status-badge [status]="l.status" />
+    </div>
+    <div class="license-card" [class.expiry-warn]="l.daysUntilExpiry <= 10" [class.expiry-critical]="l.daysUntilExpiry <= 5">
+      <span class="card-label">Expires</span>
+      <span class="card-value">{{ l.expiresAt | date:'mediumDate' }}</span>
+      <span class="card-sub">{{ l.daysUntilExpiry }} days remaining</span>
+    </div>
+  </div>
+
+  <!-- Seat Gauge -->
+  <div class="seat-card">
+    <div class="seat-header">
+      <span class="seat-title">Agent Seats</span>
+      <span class="seat-count">{{ l.usedSeats }} / {{ l.maxSeats }}</span>
+    </div>
+    <mat-progress-bar mode="determinate" [value]="seatPercentage"
+                      [color]="seatPercentage > 90 ? 'warn' : 'primary'">
+    </mat-progress-bar>
+    <span class="seat-available">{{ l.availableSeats }} seats available</span>
+  </div>
+
+  <!-- Seat Manager Table -->
+  @if (seats().length > 0) {
+    <h3 class="section-title">Seat Manager</h3>
+    <div class="table-container">
+      <table mat-table [dataSource]="seats()" class="full-width">
+        <ng-container matColumnDef="agentLabel">
+          <th mat-header-cell *matHeaderCellDef>Agent</th>
+          <td mat-cell *matCellDef="let row">{{ row.agentLabel || '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="hostname">
+          <th mat-header-cell *matHeaderCellDef>Hostname</th>
+          <td mat-cell *matCellDef="let row">{{ row.hostname || '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="ipAddress">
+          <th mat-header-cell *matHeaderCellDef>IP</th>
+          <td mat-cell *matCellDef="let row">{{ row.ipAddress || '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="hardwareFingerprint">
+          <th mat-header-cell *matHeaderCellDef>Fingerprint</th>
+          <td mat-cell *matCellDef="let row" class="mono text-sm">{{ row.hardwareFingerprint }}</td>
+        </ng-container>
+        <ng-container matColumnDef="claimedAt">
+          <th mat-header-cell *matHeaderCellDef>Claimed</th>
+          <td mat-cell *matCellDef="let row">{{ row.claimedAt | date:'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="lastHeartbeatAt">
+          <th mat-header-cell *matHeaderCellDef>Last Heartbeat</th>
+          <td mat-cell *matCellDef="let row">{{ row.lastHeartbeatAt | date:'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-stroked-button color="warn" (click)="releaseSeat(row.oid)">
+              <mat-icon>link_off</mat-icon> Release
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="seatColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: seatColumns;"></tr>
+      </table>
+    </div>
+  }
+}

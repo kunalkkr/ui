@@ -1,0 +1,34 @@
+<div class="rules-header">
+  <button mat-flat-button color="primary" (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon> Create Rule
+  </button>
+</div>
+
+@if (!loading() && rules().length === 0) {
+  <vy-empty-state icon="rule" title="No alert rules" message="Create your first alert rule" actionLabel="Create Rule" (action)="openCreateDialog()" />
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" class="full-width">
+      <ng-container matColumnDef="ruleType">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let row">{{ row.ruleType }}</td>
+      </ng-container>
+      <ng-container matColumnDef="conditionJson">
+        <th mat-header-cell *matHeaderCellDef>Condition</th>
+        <td mat-cell *matCellDef="let row">{{ formatCondition(row.conditionJson) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="enabled">
+        <th mat-header-cell *matHeaderCellDef>Enabled</th>
+        <td mat-cell *matCellDef="let row">
+          <mat-slide-toggle [checked]="row.enabled" disabled />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <td mat-cell *matCellDef="let row">{{ row.createdAt | relativeTime }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+}

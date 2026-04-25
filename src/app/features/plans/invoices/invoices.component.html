@@ -1,0 +1,68 @@
+<div class="iv">
+  <div class="iv__hint">
+    Every invoice issued by Vyomira to your account. Download the PDF for your records — partner discounts (if any) appear as a separate line on the invoice.
+  </div>
+
+  @if (loading()) {
+    <div class="iv__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading invoices…</span>
+    </div>
+  } @else if (rows().length === 0) {
+    <vy-empty-state
+      icon="receipt_long"
+      title="No invoices yet"
+      message="Once your first Vyomira invoice is issued, you'll see it here."
+    ></vy-empty-state>
+  } @else {
+    <div class="iv__table">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Period</th>
+            <th class="right">Total</th>
+            <th class="right">Paid</th>
+            <th class="right">Remaining</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.oid) {
+            <tr>
+              <td><code>{{ r.invoiceNumber }}</code></td>
+              <td>{{ monthLabel(r.periodMonth) }}</td>
+              <td class="right mono strong">{{ r.currency }} {{ r.totalDue | number:'1.2-2' }}</td>
+              <td class="right mono">{{ r.totalPaid | number:'1.2-2' }}</td>
+              <td class="right mono">{{ r.remainingDue | number:'1.2-2' }}</td>
+              <td>{{ r.dueAt ? (r.dueAt | date:'MMM d, y') : '—' }}</td>
+              <td>
+                <span class="iv__status" [attr.data-tone]="statusTone(r.status)">{{ r.status }}</span>
+              </td>
+              <td>
+                <button mat-stroked-button
+                        type="button"
+                        (click)="downloadPdf(r)"
+                        [disabled]="isDownloading(r.oid)">
+                  <mat-icon>{{ isDownloading(r.oid) ? 'hourglass_top' : 'download' }}</mat-icon>
+                  {{ isDownloading(r.oid) ? 'Downloading…' : 'PDF' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="iv__summary">
+      <div><span>Invoices shown</span><strong>{{ rows().length }}</strong></div>
+    </div>
+  }
+
+  <p class="iv__note">
+    Need a specific invoice, a re-issue, or a different billing cycle? Open a
+    <a routerLink="/contact" [queryParams]="{ topic: 'billing' }">billing request</a>.
+  </p>
+</div>

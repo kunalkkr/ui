@@ -1,0 +1,21 @@
+<vy-page-header title="Security & Compliance" subtitle="Monitor your cloud security posture">
+  <button mat-flat-button color="primary" *vyHasPermission="scanPermission" (click)="openScanDialog()">
+    <mat-icon>radar</mat-icon> Run Scan
+  </button>
+</vy-page-header>
+
+@if (score()) {
+  <div class="overview-grid">
+    <vy-security-gauge [score]="score()!.score" [grade]="score()!.grade" [distribution]="severityDistribution()" />
+    <div class="kpi-col">
+      <vy-kpi-card icon="shield" [value]="score()!.score" label="Security Score" color="var(--vy-primary)" />
+      <vy-kpi-card icon="grade" [value]="score()!.grade" label="Grade" color="var(--vy-primary)" />
+      <vy-kpi-card icon="bug_report" [value]="totalFindings()" label="Total Findings" color="var(--vy-warning)" />
+      @for (entry of distributionEntries(); track entry.severity) {
+        <vy-kpi-card icon="error" [value]="entry.count" [label]="entry.severity" [color]="entry.severity === 'CRITICAL' ? 'var(--vy-error)' : entry.severity === 'HIGH' ? '#f97316' : 'var(--vy-warning)'" />
+      }
+    </div>
+  </div>
+}
+
+<vy-findings-list />

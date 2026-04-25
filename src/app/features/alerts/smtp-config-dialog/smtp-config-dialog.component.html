@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>SMTP Configuration</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>SMTP Host</mat-label>
+      <input matInput formControlName="smtpHost">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>SMTP Port</mat-label>
+      <input matInput formControlName="smtpPort" type="number">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>SMTP Username</mat-label>
+      <input matInput formControlName="smtpUsername">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>SMTP Password</mat-label>
+      <input matInput formControlName="smtpPassword" type="password">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>From Email</mat-label>
+      <input matInput formControlName="fromEmail" type="email">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Test Recipient Email</mat-label>
+      <input matInput formControlName="testRecipient" type="email">
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="form.invalid || submitting()" (click)="onTest()">
+    @if (submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Test & Save
+    }
+  </button>
+</mat-dialog-actions>

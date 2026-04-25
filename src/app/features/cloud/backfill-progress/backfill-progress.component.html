@@ -1,0 +1,33 @@
+@if (loading()) {
+  <span class="progress-inline progress-inline--loading">
+    <mat-icon class="progress-inline__icon spin">sync</mat-icon>
+    <span class="progress-inline__text">Checking…</span>
+  </span>
+} @else {
+  @let s = status();
+  @if (s) {
+  <div class="progress-inline" [class]="'progress-inline--' + s.status.toLowerCase()" [matTooltip]="tooltipText">
+    @switch (s.status) {
+      @case ('PENDING') {
+        <mat-icon class="progress-inline__icon pulse">hourglass_top</mat-icon>
+        <span class="progress-inline__text">Queued</span>
+      }
+      @case ('IN_PROGRESS') {
+        <mat-icon class="progress-inline__icon spin">sync</mat-icon>
+        <div class="progress-inline__bar-wrap">
+          <mat-progress-bar mode="determinate" [value]="s.progressPercent"></mat-progress-bar>
+          <span class="progress-inline__pct">{{ s.progressPercent }}%</span>
+        </div>
+      }
+      @case ('COMPLETED') {
+        <mat-icon class="progress-inline__icon">check_circle</mat-icon>
+        <span class="progress-inline__text">Synced</span>
+      }
+      @case ('FAILED') {
+        <mat-icon class="progress-inline__icon">error</mat-icon>
+        <span class="progress-inline__text">Failed</span>
+      }
+    }
+  </div>
+  }
+}

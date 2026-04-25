@@ -1,0 +1,191 @@
+.filter-field {
+  min-width: 180px;
+}
+
+/* Free-tier upgrade promo — feature-led, not discount-led */
+.free-promo {
+  padding: 20px 22px; margin-bottom: 20px;
+  border: 1px solid rgba(99,102,241,0.3);
+  border-radius: 14px;
+  background:
+    radial-gradient(500px 300px at 100% 0%, rgba(99,102,241,0.18), transparent 60%),
+    var(--vy-bg-surface);
+  position: relative; overflow: hidden;
+}
+.free-promo__head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 14px; margin-bottom: 16px;
+}
+.free-promo__eyebrow {
+  display: inline-block;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--vy-primary); margin-bottom: 6px;
+}
+.free-promo__title {
+  font-size: 20px; font-weight: 800; color: var(--vy-text-primary);
+  letter-spacing: -0.01em; margin-bottom: 6px;
+}
+.free-promo__head p {
+  margin: 0; font-size: 13px; color: var(--vy-text-secondary);
+  line-height: 1.55; max-width: 640px;
+}
+.free-promo__dismiss {
+  background: transparent; border: 0; color: var(--vy-text-muted);
+  cursor: pointer; padding: 4px; flex-shrink: 0;
+}
+.free-promo__dismiss:hover { color: var(--vy-text-primary); }
+.free-promo__dismiss mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+.free-promo__feats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 800px) { .free-promo__feats { grid-template-columns: 1fr; } }
+.free-promo__feat {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px;
+  background: var(--vy-bg-elevated);
+  border: 1px solid var(--vy-border);
+  border-radius: 10px;
+}
+.free-promo__feat mat-icon {
+  color: var(--vy-primary); font-size: 20px; width: 20px; height: 20px;
+  flex-shrink: 0; margin-top: 2px;
+}
+.free-promo__feat b {
+  display: block; font-size: 13px; font-weight: 700; color: var(--vy-text-primary);
+}
+.free-promo__feat span {
+  display: block; font-size: 11.5px; color: var(--vy-text-secondary);
+  line-height: 1.45; margin-top: 2px;
+}
+
+.free-promo__ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+
+// ─── Section titles ───
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--vy-text-muted);
+  margin: 0 0 10px 2px;
+}
+
+// ─── KPI cards grid ───
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-grid--infra {
+  margin-bottom: 20px;
+}
+
+// ─── Full-width section ───
+.section-spacer {
+  margin-bottom: 20px;
+}
+
+// ─── Chart grids ───
+.charts-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.charts-grid--services {
+  grid-template-columns: 3fr 2fr;
+}
+
+.charts-grid--services-health {
+  grid-template-columns: 3fr 2fr;
+}
+
+// ─── Stacked right column ───
+.stacked-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// ─── Responsive: Tablet ───
+@media (max-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .charts-grid,
+  .charts-grid--services,
+  .charts-grid--services-health {
+    grid-template-columns: 1fr;
+  }
+
+  .stacked-column {
+    gap: 12px;
+  }
+}
+
+// ─── Responsive: Mobile ───
+@media (max-width: 768px) {
+  .section-label {
+    font-size: 10px;
+    margin: 0 0 8px 0;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-grid--infra {
+    margin-bottom: 14px;
+  }
+
+  .section-spacer {
+    margin-bottom: 14px;
+  }
+
+  .charts-grid {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stacked-column {
+    gap: 10px;
+  }
+
+  .filter-field {
+    min-width: 100%;
+  }
+}
+
+// ─── Responsive: Small mobile ───
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-grid--infra {
+    margin-bottom: 12px;
+  }
+
+  .section-spacer {
+    margin-bottom: 12px;
+  }
+
+  .charts-grid {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stacked-column {
+    gap: 8px;
+  }
+}

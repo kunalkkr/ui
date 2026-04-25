@@ -1,0 +1,152 @@
+<h2 mat-dialog-title>{{ data.mode === 'create' ? 'Create Admin' : 'Edit Admin' }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="form" class="form-content">
+
+    <!-- Account Info (create only) -->
+    @if (data.mode === 'create') {
+      <div class="section-header">
+        <h3>Account Information</h3>
+        <p class="section-desc">Login credentials for the new admin.</p>
+      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="off">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password (min 12 characters)</mat-label>
+        <input matInput formControlName="password" type="password" autocomplete="new-password">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name">
+      </mat-form-field>
+      <mat-divider />
+    }
+
+    <!-- Role -->
+    <div class="section-header">
+      <h3>Role</h3>
+      <p class="section-desc">Determines the admin's overall access level.</p>
+    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Admin Role</mat-label>
+      <mat-select formControlName="role">
+        @for (r of roleOptions; track r.code) {
+          <mat-option [value]="r.code">{{ r.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-divider />
+
+    <!-- Platform Permissions -->
+    <div class="section-header">
+      <h3>Platform Permissions</h3>
+      <p class="section-desc">Select which modules and actions this admin can access.</p>
+    </div>
+    @if (saModules().length) {
+      <mat-accordion multi>
+        @for (mod of saModules(); track mod.module.code) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ mod.module.name }}</mat-panel-title>
+              <mat-panel-description>
+                {{ countSelected(mod, selectedSaPerms) }} / {{ mod.items.length }}
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+            <div class="module-actions">
+              <button mat-button type="button" (click)="selectAll(mod, selectedSaPerms)">Select All</button>
+              <button mat-button type="button" (click)="deselectAll(mod, selectedSaPerms)">Clear</button>
+            </div>
+            @for (p of mod.items; track p.code) {
+              <mat-checkbox [checked]="selectedSaPerms().has(p.code)"
+                (change)="toggle(p.code, $event.checked, selectedSaPerms)">
+                {{ p.name }}
+              </mat-checkbox>
+            }
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    } @else {
+      <div class="loading-row"><mat-spinner diameter="24" /> Loading modules...</div>
+    }
+
+    <mat-divider />
+
+    <!-- Tenant Access -->
+    <div class="section-header">
+      <h3>Tenant Access</h3>
+      <p class="section-desc">Control which tenants this admin can manage.</p>
+    </div>
+    <div class="toggle-row">
+      <mat-slide-toggle [checked]="allTenantsAccess()" (change)="onAllTenantsToggle($event)">
+        All Tenants
+      </mat-slide-toggle>
+      <span class="toggle-hint">{{ allTenantsAccess() ? 'Access to all tenants' : 'Restricted to selected tenants' }}</span>
+    </div>
+    @if (!allTenantsAccess()) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Assigned Tenants</mat-label>
+        <mat-select [value]="selectedTenantIds()" (selectionChange)="selectedTenantIds.set($event.value)" multiple>
+          @for (t of tenants(); track t.oid) {
+            <mat-option [value]="t.oid">{{ t.companyName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (selectedTenantIds().length === 0) {
+        <p class="warning-text">No tenants selected — this admin will not be able to access any tenant.</p>
+      }
+    }
+
+    <mat-divider />
+
+    <!-- Impersonation Access -->
+    <div class="section-header">
+      <h3>Impersonation Access</h3>
+      <p class="section-desc">What this admin sees when they click "View as Tenant".</p>
+    </div>
+    <div class="toggle-row">
+      <mat-slide-toggle [checked]="fullImpersonation()" (change)="onFullImpersonationToggle($event)">
+        Full Tenant View
+      </mat-slide-toggle>
+      <span class="toggle-hint">{{ fullImpersonation() ? 'Sees everything inside tenants' : 'Restricted visibility' }}</span>
+    </div>
+    @if (!fullImpersonation()) {
+      @if (tenantModules().length) {
+        <mat-accordion multi>
+          @for (mod of tenantModules(); track mod.module.code) {
+            <mat-expansion-panel>
+              <mat-expansion-panel-header>
+                <mat-panel-title>{{ mod.module.name }}</mat-panel-title>
+                <mat-panel-description>
+                  {{ countSelected(mod, selectedImpPerms) }} / {{ mod.items.length }}
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <div class="module-actions">
+                <button mat-button type="button" (click)="selectAll(mod, selectedImpPerms)">Select All</button>
+                <button mat-button type="button" (click)="deselectAll(mod, selectedImpPerms)">Clear</button>
+              </div>
+              @for (p of mod.items; track p.code) {
+                <mat-checkbox [checked]="selectedImpPerms().has(p.code)"
+                  (change)="toggle(p.code, $event.checked, selectedImpPerms)">
+                  {{ p.name }}
+                </mat-checkbox>
+              }
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      } @else {
+        <div class="loading-row"><mat-spinner diameter="24" /> Loading tenant modules...</div>
+      }
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="saving()">
+    @if (saving()) { <mat-spinner diameter="20" /> }
+    @else { {{ data.mode === 'create' ? 'Create Admin' : 'Save Changes' }} }
+  </button>
+</mat-dialog-actions>

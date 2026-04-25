@@ -1,0 +1,42 @@
+.onboarding-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vy-bg-primary);
+  padding: 24px;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 580px;
+  padding: 40px 32px;
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 16px;
+}
+
+.onboarding-header { text-align: center; margin-bottom: 32px; }
+
+.onboarding-logo {
+  width: 48px; height: 48px; border-radius: 12px; background: var(--vy-primary); color: white;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; margin-bottom: 12px;
+}
+
+.onboarding-title { font-size: 24px; font-weight: 700; color: var(--vy-text-primary); margin: 0; }
+.onboarding-subtitle { color: var(--vy-text-secondary); margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+.step-content { padding: 16px 0; }
+.full-width { width: 100%; }
+.step-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 480px) {
+  .onboarding-page { padding: 16px; }
+
+  .onboarding-card { padding: 28px 20px; border-radius: 12px; }
+
+  .onboarding-header { margin-bottom: 24px; }
+
+  .onboarding-title { font-size: 20px; }
+
+  .onboarding-subtitle { font-size: 13px; }
+}

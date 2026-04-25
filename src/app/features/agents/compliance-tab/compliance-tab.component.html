@@ -1,0 +1,280 @@
+<div class="ct">
+
+  <!-- ═══ Top row: title + primary actions ═══ -->
+  <header class="ct__head">
+    <div>
+      <h2 class="ct__title">Compliance</h2>
+      <p class="ct__sub">
+        Every compliance scan ever run against this agent, grouped by execution.
+        Click a framework tile to filter · click any row to drill into its checks.
+      </p>
+    </div>
+    <div class="ct__head-actions">
+      <button mat-stroked-button [matMenuTriggerFor]="scanMenu" [disabled]="triggeringScan()">
+        <mat-icon>play_arrow</mat-icon>
+        {{ triggeringScan() ? 'Queueing…' : 'Scan now' }}
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #scanMenu="matMenu">
+        <button mat-menu-item (click)="runScan('ALL')">
+          <mat-icon>done_all</mat-icon>
+          Scan all frameworks
+        </button>
+        @for (fw of availableFrameworks(); track fw) {
+          <button mat-menu-item (click)="runScan(fw)">
+            <mat-icon>{{ fw === 'CIS_DOCKER' ? 'inventory_2' : 'shield' }}</mat-icon>
+            {{ frameworkLabel(fw) }} only
+          </button>
+        }
+      </mat-menu>
+    </div>
+  </header>
+
+  <!-- ═══ Framework tiles (current state) ═══ -->
+  @if (loadingLatest()) {
+    <div class="ct__tiles-skeleton">
+      <div class="ct__tile-skel"></div>
+      <div class="ct__tile-skel"></div>
+      <div class="ct__tile-skel"></div>
+    </div>
+  } @else if (latestByFramework().length === 0) {
+    <div class="ct__empty">
+      <mat-icon>verified_user</mat-icon>
+      <p>No compliance scans have run against this agent yet.</p>
+      <button mat-flat-button color="primary" (click)="runScan('ALL')" [disabled]="triggeringScan()">
+        <mat-icon>play_arrow</mat-icon>
+        Run first scan
+      </button>
+    </div>
+  } @else {
+    <div class="ct__tiles">
+      @for (s of latestByFramework(); track s.framework) {
+        <button
+          type="button"
+          class="ct__tile"
+          [class]="'ct__tile--' + tileTone(s.scorePercent)"
+          [class.ct__tile--active]="frameworkFilter() === s.framework"
+          (click)="toggleFramework(s.framework)"
+          [attr.aria-pressed]="frameworkFilter() === s.framework"
+        >
+          <div class="ct__tile-head">
+            <span class="ct__tile-name">{{ frameworkLabel(s.framework) }}</span>
+            @if (frameworkFilter() === s.framework) {
+              <span class="ct__tile-pinned">filtering</span>
+            }
+          </div>
+          <div class="ct__tile-score">
+            <span class="ct__tile-pct">{{ s.scorePercent | number:'1.0-0' }}%</span>
+            <vy-health-score-badge [score]="s.scorePercent" />
+          </div>
+          <div class="ct__tile-counts">
+            <span>{{ s.passedChecks }} / {{ s.totalChecks }} passed</span>
+            @if (severityTotal(s) > 0) {
+              <span class="ct__sev-pills">
+                @if (s.criticalFailed > 0) { <span class="ct__sev-pill ct__sev-pill--crit" matTooltip="Critical">C {{ s.criticalFailed }}</span> }
+                @if (s.highFailed > 0)     { <span class="ct__sev-pill ct__sev-pill--high" matTooltip="High">H {{ s.highFailed }}</span> }
+                @if (s.mediumFailed > 0)   { <span class="ct__sev-pill ct__sev-pill--med"  matTooltip="Medium">M {{ s.mediumFailed }}</span> }
+                @if (s.lowFailed > 0)      { <span class="ct__sev-pill ct__sev-pill--low"  matTooltip="Low">L {{ s.lowFailed }}</span> }
+              </span>
+            }
+          </div>
+          <div class="ct__tile-foot">
+            <mat-icon>schedule</mat-icon>
+            Last scan {{ scanRelativeTime(s.scannedAt) }}
+          </div>
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ═══ Scan history — grouped by scan ═══ -->
+  @if (latestByFramework().length > 0) {
+    <section class="ct__history">
+      <div class="ct__history-head">
+        <div>
+          <h3>Scan history</h3>
+          <p class="ct__history-sub">
+            {{ totalScans() }} total scan{{ totalScans() === 1 ? '' : 's' }}
+            @if (frameworkFilter()) {
+              — filtered to <b>{{ frameworkLabel(frameworkFilter()!) }}</b>
+              <button mat-button class="ct__clear" (click)="clearFramework()">
+                <mat-icon>close</mat-icon>Clear
+              </button>
+            }
+          </p>
+        </div>
+      </div>
+
+      @if (loadingScans() && scans().length === 0) {
+        <div class="ct__loading">
+          <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+          <span>Loading scan history…</span>
+        </div>
+      } @else if (scans().length === 0) {
+        <div class="ct__empty ct__empty--inline">
+          <mat-icon>inbox</mat-icon>
+          <p>No scans match the current filter.</p>
+        </div>
+      } @else {
+        <ol class="ct__scans">
+          @for (scan of scans(); track scan.oid) {
+            <li
+              class="ct__scan"
+              [class.ct__scan--open]="expandedScan()?.oid === scan.oid"
+              [class]="'ct__scan--' + tileTone(scan.scorePercent)"
+            >
+              <!-- ROW HEADER -->
+              <button
+                type="button"
+                class="ct__scan-row"
+                (click)="toggleScan(scan)"
+                [attr.aria-expanded]="expandedScan()?.oid === scan.oid"
+              >
+                <span class="ct__scan-chev">
+                  <mat-icon>{{ expandedScan()?.oid === scan.oid ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                </span>
+                <span class="ct__scan-time">
+                  <span class="ct__scan-date">{{ scan.scannedAt | date:'MMM d, y' }}</span>
+                  <span class="ct__scan-clock">{{ scan.scannedAt | date:'HH:mm' }}</span>
+                </span>
+                <span class="ct__scan-fw">{{ frameworkLabel(scan.framework) }}</span>
+                <span class="ct__scan-score">
+                  <b>{{ scan.scorePercent | number:'1.0-0' }}%</b>
+                  <vy-health-score-badge [score]="scan.scorePercent" />
+                </span>
+                <span class="ct__scan-counts">
+                  <span class="ct__pass">{{ scan.passedChecks }}</span>
+                  <span class="ct__sep">/</span>
+                  <span class="ct__total">{{ scan.totalChecks }}</span>
+                  <small>passed</small>
+                </span>
+                @if (severityTotal(scan) > 0) {
+                  <span class="ct__scan-sev">
+                    @if (scan.criticalFailed > 0) { <span class="ct__sev-pill ct__sev-pill--crit" matTooltip="Critical">C {{ scan.criticalFailed }}</span> }
+                    @if (scan.highFailed > 0)     { <span class="ct__sev-pill ct__sev-pill--high" matTooltip="High">H {{ scan.highFailed }}</span> }
+                    @if (scan.mediumFailed > 0)   { <span class="ct__sev-pill ct__sev-pill--med"  matTooltip="Medium">M {{ scan.mediumFailed }}</span> }
+                    @if (scan.lowFailed > 0)      { <span class="ct__sev-pill ct__sev-pill--low"  matTooltip="Low">L {{ scan.lowFailed }}</span> }
+                  </span>
+                } @else {
+                  <span class="ct__scan-clean">
+                    <mat-icon>check_circle</mat-icon> all clear
+                  </span>
+                }
+                <span class="ct__scan-rel">{{ scanRelativeTime(scan.scannedAt) }}</span>
+              </button>
+
+              <!-- ROW DETAIL (expanded) -->
+              @if (expandedScan()?.oid === scan.oid) {
+                <div class="ct__scan-detail">
+                  <!-- Metrics strip -->
+                  <div class="ct__metrics">
+                    <div class="ct__metric">
+                      <div class="ct__metric-label">Total checks</div>
+                      <div class="ct__metric-value">{{ scan.totalChecks }}</div>
+                    </div>
+                    <div class="ct__metric ct__metric--ok">
+                      <div class="ct__metric-label">Passed</div>
+                      <div class="ct__metric-value">{{ scan.passedChecks }}</div>
+                    </div>
+                    <div class="ct__metric ct__metric--danger">
+                      <div class="ct__metric-label">Failed</div>
+                      <div class="ct__metric-value">{{ scan.failedChecks }}</div>
+                    </div>
+                    <div class="ct__metric">
+                      <div class="ct__metric-label">Score</div>
+                      <div class="ct__metric-value">{{ scan.scorePercent | number:'1.1-1' }}%</div>
+                    </div>
+                    <div class="ct__metric">
+                      <div class="ct__metric-label">Grade</div>
+                      <div class="ct__metric-value"><vy-health-score-badge [score]="scan.scorePercent" /></div>
+                    </div>
+                    <div class="ct__metric ct__metric--wide">
+                      <div class="ct__metric-label">Severity of failures</div>
+                      <div class="ct__metric-value ct__metric-value--sev">
+                        @if (severityTotal(scan) === 0) {
+                          <span class="ct__muted-inline">All clear</span>
+                        } @else {
+                          @if (scan.criticalFailed > 0) { <span class="ct__sev-pill ct__sev-pill--crit">Critical {{ scan.criticalFailed }}</span> }
+                          @if (scan.highFailed > 0)     { <span class="ct__sev-pill ct__sev-pill--high">High {{ scan.highFailed }}</span> }
+                          @if (scan.mediumFailed > 0)   { <span class="ct__sev-pill ct__sev-pill--med">Medium {{ scan.mediumFailed }}</span> }
+                          @if (scan.lowFailed > 0)      { <span class="ct__sev-pill ct__sev-pill--low">Low {{ scan.lowFailed }}</span> }
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="ct__scan-actions">
+                    @if (scan.failedChecks > 0) {
+                      <button mat-stroked-button (click)="rescanFailedInScan(scan)">
+                        <mat-icon>refresh</mat-icon>
+                        Re-scan {{ frameworkLabel(scan.framework) }}
+                      </button>
+                    }
+                    <span class="ct__scan-id" matTooltip="Scan ID">
+                      <mat-icon>fingerprint</mat-icon>
+                      {{ scan.oid.slice(0, 8) }}…
+                    </span>
+                  </div>
+
+                  <!-- Trend + Check list two-column on wide, stacked on narrow -->
+                  <div class="ct__detail-grid">
+                    <div class="ct__detail-card">
+                      <div class="ct__detail-card-head">
+                        <h4>Score trend · last 90 days</h4>
+                        <small>{{ frameworkLabel(scan.framework) }}</small>
+                      </div>
+                      @if (loadingTrend()) {
+                        <div class="ct__loading ct__loading--sm">
+                          <mat-progress-spinner mode="indeterminate" diameter="22"></mat-progress-spinner>
+                        </div>
+                      } @else if (trend().length === 0) {
+                        <p class="ct__muted">Only one data point — scan more often to see a trend.</p>
+                      } @else {
+                        <vy-compliance-trend-chart [points]="trend()" [framework]="scan.framework" />
+                      }
+                    </div>
+
+                    <div class="ct__detail-card ct__detail-card--wide">
+                      <div class="ct__detail-card-head">
+                        <h4>Check results</h4>
+                        <small>{{ scan.totalChecks }} check{{ scan.totalChecks === 1 ? '' : 's' }} · failed shown first</small>
+                      </div>
+                      <vy-compliance-check-list
+                        #checkList
+                        [agentId]="agentId()"
+                        [scoreId]="scan.oid"
+                        (rescanRequested)="onRescanRequested($event)"
+                        (fixRequested)="onFixRequested($event)"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Remediation history across all frameworks for this agent -->
+                  <div class="ct__detail-card">
+                    <div class="ct__detail-card-head">
+                      <h4>Recent remediation attempts</h4>
+                      <small>all applied fixes on this agent</small>
+                    </div>
+                    <vy-remediation-history
+                      #history
+                      [agentId]="agentId()"
+                    />
+                  </div>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+
+        @if (hasMore()) {
+          <div class="ct__load-more">
+            <button mat-stroked-button (click)="loadMore()" [disabled]="loadingScans()">
+              @if (loadingScans()) { Loading… } @else { Load more }
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+</div>

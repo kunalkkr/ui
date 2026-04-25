@@ -1,0 +1,39 @@
+<div class="vy-layout" [class.vy-layout--impersonating]="isImpersonating()">
+  @if (isImpersonating()) {
+    <div class="vy-impersonation-banner">
+      <mat-icon>visibility</mat-icon>
+      <span>Viewing as tenant <strong>{{ impersonatingTenantId() }}</strong></span>
+      <button mat-button color="warn" (click)="exitImpersonation()">Exit impersonation</button>
+    </div>
+  }
+
+  <vy-sidebar
+    [collapsed]="sidebarCollapsed()"
+    [mobileOpen]="mobileMenuOpen()"
+    (collapsedChange)="sidebarCollapsed.set($event)"
+    (mobileClose)="closeMobileMenu()" />
+
+  @if (mobileMenuOpen()) {
+    <div class="vy-layout__backdrop" (click)="closeMobileMenu()"></div>
+  }
+
+  <div class="vy-layout__main" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <vy-header [sidebarCollapsed]="sidebarCollapsed()" (toggleSidebar)="toggleSidebar()" />
+
+    @if (licenseBanner(); as b) {
+      <div class="vy-license-banner" [class]="'vy-license-banner--' + b.tone">
+        <mat-icon>{{ b.tone === 'danger' ? 'error' : 'warning' }}</mat-icon>
+        <span class="vy-license-banner__text">{{ b.text }}</span>
+        <button mat-button (click)="handleBannerCta()">{{ b.cta }}</button>
+      </div>
+    }
+
+    <main class="vy-layout__content">
+      @if (shouldLock()) {
+        <vy-license-lock-view featureName="Monitoring" />
+      } @else {
+        <router-outlet />
+      }
+    </main>
+  </div>
+</div>

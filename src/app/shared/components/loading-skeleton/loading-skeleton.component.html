@@ -1,0 +1,21 @@
+@switch (variant()) {
+  @case ('card') {
+    <div class="skeleton skeleton--card">
+      <div class="skeleton__line skeleton__line--short"></div>
+      <div class="skeleton__line skeleton__line--large"></div>
+      <div class="skeleton__line skeleton__line--medium"></div>
+    </div>
+  }
+  @case ('table') {
+    @for (i of rows(); track i) {
+      <div class="skeleton skeleton--row">
+        <div class="skeleton__line skeleton__line--full"></div>
+      </div>
+    }
+  }
+  @default {
+    <div class="skeleton">
+      <div class="skeleton__line skeleton__line--full"></div>
+    </div>
+  }
+}

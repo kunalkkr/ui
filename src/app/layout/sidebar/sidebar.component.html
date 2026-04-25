@@ -1,0 +1,57 @@
+<aside class="sidebar" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
+  <div class="sidebar__brand">
+    <span class="sidebar__logo">V</span>
+    @if (!collapsed()) {
+      <div class="sidebar__brand-text">
+        <span class="sidebar__title">Vyomira</span>
+        <span class="sidebar__subtitle">Cloud + Monitoring</span>
+      </div>
+    }
+  </div>
+
+  <nav class="sidebar__nav">
+    @for (section of visibleSections(); track section.label) {
+      <div class="sidebar__section" [class.sidebar__section--plans]="section.kind === 'plans'">
+        @if (!collapsed()) {
+          @if (section.kind === 'plans') {
+            <div class="sidebar__plan-head">
+              <span class="sidebar__section-label sidebar__section-label--plans">💳 Plans &amp; Billing</span>
+              <span class="sidebar__plan-chip">{{ planLabel() }}</span>
+            </div>
+          } @else if (section.kind === 'paid') {
+            <div class="sidebar__paid-head">
+              <span class="sidebar__section-label">{{ section.label }}</span>
+              <span class="sidebar__gate-chip" [class.sidebar__gate-chip--on]="monitoringUnlocked()">
+                {{ monitoringUnlocked() ? '🔑 active' : '🔑 paid' }}
+              </span>
+            </div>
+          } @else {
+            <div class="sidebar__section-label">{{ section.label }}<span class="sidebar__free">free</span></div>
+          }
+        } @else {
+          <div class="sidebar__section-divider"></div>
+        }
+
+        @for (item of section.items; track item.route) {
+          <a
+            class="sidebar__item"
+            [class.sidebar__item--locked]="item.licensed && !monitoringUnlocked()"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [matTooltip]="collapsed() ? item.label : ''"
+            matTooltipPosition="right"
+            (click)="mobileClose.emit()"
+          >
+            <mat-icon class="sidebar__icon">{{ item.icon }}</mat-icon>
+            @if (!collapsed()) {
+              <span class="sidebar__label">{{ item.label }}</span>
+              @if (item.licensed && !monitoringUnlocked()) {
+                <mat-icon class="sidebar__lock">lock</mat-icon>
+              }
+            }
+          </a>
+        }
+      </div>
+    }
+  </nav>
+</aside>

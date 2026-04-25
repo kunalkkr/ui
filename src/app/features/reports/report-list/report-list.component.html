@@ -1,0 +1,36 @@
+<vy-page-header title="Reports" subtitle="Generate and download compliance reports">
+  <button mat-flat-button color="primary" *vyHasPermission="generatePermission" (click)="openGenerateDialog()">
+    <mat-icon>note_add</mat-icon> Generate Report
+  </button>
+</vy-page-header>
+
+@if (!loading() && reports().length === 0) {
+  <vy-empty-state icon="description" title="No reports" message="Generate your first report" actionLabel="Generate Report" (action)="openGenerateDialog()" />
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" class="full-width">
+      <ng-container matColumnDef="reportType">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let row">{{ row.reportType }}</td>
+      </ng-container>
+      <ng-container matColumnDef="score">
+        <th mat-header-cell *matHeaderCellDef>Score</th>
+        <td mat-cell *matCellDef="let row">{{ row.score }}</td>
+      </ng-container>
+      <ng-container matColumnDef="generatedAt">
+        <th mat-header-cell *matHeaderCellDef>Generated</th>
+        <td mat-cell *matCellDef="let row">{{ row.generatedAt | relativeTime }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button (click)="onDownload(row)">
+            <mat-icon>download</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+}

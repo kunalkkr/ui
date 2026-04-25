@@ -1,0 +1,27 @@
+<vy-page-header title="Notification Preferences" subtitle="Configure which alerts you receive and on which channels">
+</vy-page-header>
+
+<div class="pref-grid">
+  @for (type of alertTypes; track type) {
+    <div class="pref-card">
+      <h4 class="pref-title">{{ formatAlertType(type) }}</h4>
+      <div class="pref-toggles">
+        <div class="toggle-row">
+          <span>Email</span>
+          <mat-slide-toggle [checked]="getPref(type)?.emailEnabled ?? true"
+                            (change)="toggle(type, 'emailEnabled', $event.checked)" />
+        </div>
+        <div class="toggle-row">
+          <span>WhatsApp</span>
+          <mat-slide-toggle [checked]="getPref(type)?.whatsappEnabled ?? false"
+                            (change)="toggle(type, 'whatsappEnabled', $event.checked)" />
+        </div>
+        <div class="toggle-row">
+          <span>Dashboard</span>
+          <mat-slide-toggle [checked]="getPref(type)?.dashboardEnabled ?? true"
+                            (change)="toggle(type, 'dashboardEnabled', $event.checked)" />
+        </div>
+      </div>
+    </div>
+  }
+</div>

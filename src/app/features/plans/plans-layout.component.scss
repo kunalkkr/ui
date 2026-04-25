@@ -1,0 +1,17 @@
+:host { display: block; }
+
+.pl { display: flex; flex-direction: column; gap: 16px; }
+.pl__tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--vy-border); padding: 0 4px; overflow-x: auto; }
+.pl__tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 14px;
+  color: var(--vy-text-secondary); font-size: 13px;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color var(--vy-transition), border-color var(--vy-transition);
+}
+.pl__tab mat-icon { font-size: 16px; height: 16px; width: 16px; }
+.pl__tab:hover { color: var(--vy-text-primary); }
+.pl__tab.active { color: var(--vy-primary); border-bottom-color: var(--vy-primary); font-weight: 600; }
+.pl__body { display: block; }

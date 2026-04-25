@@ -1,0 +1,207 @@
+<div class="td">
+  <a class="td__back" routerLink="/superadmin/tenants">
+    <mat-icon>arrow_back</mat-icon>
+    <span>All tenants</span>
+  </a>
+
+  @if (loading()) {
+    <div class="td__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading tenant…</span>
+    </div>
+  } @else if (tenant()) {
+    @let t = tenant()!;
+
+    <!-- Hero header -->
+    <div class="td__hero">
+      <div class="td__hero-left">
+        <div class="td__hero-row">
+          <h1 class="td__hero-title">{{ t.companyName }}</h1>
+          <span class="chip" [class]="t.isSuspended ? 'chip-danger' : 'chip-success'">
+            <span class="chip__dot"></span>
+            {{ t.isSuspended ? 'SUSPENDED' : 'ACTIVE' }}
+          </span>
+          @if (t.licenseStatus) {
+            <span class="chip" [class]="t.licenseStatus === 'ACTIVE' ? 'chip-info' : 'chip-muted'">
+              License: {{ t.licenseStatus }}
+            </span>
+          }
+        </div>
+        <div class="td__hero-meta">
+          <span><mat-icon>badge</mat-icon><code>{{ t.oid }}</code></span>
+          <span><mat-icon>calendar_today</mat-icon>Created {{ t.createdAt | slice:0:10 }}</span>
+          @if (t.suspendedAt) {
+            <span class="td__warn"><mat-icon>pause_circle</mat-icon>Suspended {{ t.suspendedAt | slice:0:10 }}</span>
+          }
+        </div>
+      </div>
+      <div class="td__hero-actions">
+        <button mat-stroked-button (click)="viewAsTenant()">
+          <mat-icon>visibility</mat-icon>
+          View as tenant
+        </button>
+        @if (t.isSuspended) {
+          <button mat-flat-button color="primary" (click)="reactivate()">
+            <mat-icon>play_circle</mat-icon>
+            Reactivate
+          </button>
+        } @else {
+          <button mat-flat-button color="warn" (click)="suspend()">
+            <mat-icon>pause_circle</mat-icon>
+            Suspend
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="td__tabs">
+      <button class="td__tab" [class.active]="activeTab()==='overview'" (click)="setTab('overview')">
+        <mat-icon>dashboard</mat-icon> Overview
+      </button>
+      <button class="td__tab" [class.active]="activeTab()==='discount'" (click)="setTab('discount')">
+        <mat-icon>percent</mat-icon> Discount
+        @if (currentDiscount()) {
+          <span class="chip chip-info">{{ currentDiscount()!.discountPercent }}%</span>
+        }
+      </button>
+      <button class="td__tab" [class.active]="activeTab()==='activity'" (click)="setTab('activity')">
+        <mat-icon>history</mat-icon> Activity
+      </button>
+    </div>
+
+    <!-- OVERVIEW -->
+    @if (activeTab() === 'overview') {
+      <div class="td__grid">
+        <div class="td__card">
+          <div class="td__card-head"><mat-icon>group</mat-icon><span>Users</span></div>
+          <div class="td__card-val">{{ t.userCount }}</div>
+          <div class="td__card-sub">Total tenant users</div>
+        </div>
+
+        <div class="td__card">
+          <div class="td__card-head"><mat-icon>smart_toy</mat-icon><span>Agents</span></div>
+          <div class="td__card-val">{{ t.onlineAgentCount }}<span class="td__of">/ {{ t.agentCount }}</span></div>
+          <div class="td__card-sub">{{ agentOnlinePct(t) }}% online</div>
+        </div>
+
+        <div class="td__card">
+          <div class="td__card-head"><mat-icon>vpn_key</mat-icon><span>License seats</span></div>
+          <div class="td__card-val">{{ t.usedSeats }}<span class="td__of">/ {{ t.maxSeats }}</span></div>
+          <div class="td__card-sub">
+            @if (seatUsagePct(t) >= 85) { <span class="td__warn-text">{{ seatUsagePct(t) }}% used</span> } @else { {{ seatUsagePct(t) }}% used }
+          </div>
+        </div>
+
+        <div class="td__card">
+          <div class="td__card-head"><mat-icon>workspace_premium</mat-icon><span>Plan</span></div>
+          <div class="td__card-val td__card-val--sm">{{ t.subscriptionPlan || '—' }}</div>
+          <div class="td__card-sub">
+            @if (t.licensePlan) { {{ t.licensePlan }} · {{ t.licenseStatus }} }
+            @else { No active license }
+          </div>
+        </div>
+      </div>
+
+      <div class="td__grid td__grid--2">
+        <div class="td__panel">
+          <div class="td__panel-head">License key</div>
+          @if (t.licenseKey) {
+            <code class="td__key">{{ t.licenseKey }}</code>
+          } @else {
+            <div class="td__muted">No license activated for this tenant.</div>
+          }
+        </div>
+
+        <div class="td__panel">
+          <div class="td__panel-head">Data residency &amp; regions</div>
+          <div class="td__panel-body">
+            <div class="td__kv"><span>Enforce residency</span><strong>{{ t.enforceDataResidency ? 'Yes' : 'No' }}</strong></div>
+            <div class="td__kv"><span>Allowed regions</span>
+              <strong>
+                @if (t.allowedRegions && t.allowedRegions.length > 0) { {{ t.allowedRegions.join(', ') }} }
+                @else { Any }
+              </strong>
+            </div>
+            <div class="td__kv"><span>SMTP config</span><strong>{{ t.hasSmtpConfig ? 'Configured' : 'Default' }}</strong></div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- DISCOUNT -->
+    @if (activeTab() === 'discount') {
+      <div class="td__panel">
+        <div class="td__panel-head td__panel-head--split">
+          <span>Current discount</span>
+          <button mat-flat-button color="primary" (click)="openDiscountDialog()">
+            <mat-icon>add</mat-icon>
+            Set discount
+          </button>
+        </div>
+        @if (currentDiscount()) {
+          @let d = currentDiscount()!;
+          <div class="td__discount-now">
+            <div class="td__discount-pct">{{ d.discountPercent }}<span>%</span></div>
+            <div class="td__discount-meta">
+              <div class="td__kv"><span>Effective from</span><strong>{{ d.effectiveFrom | slice:0:10 }}</strong></div>
+              <div class="td__kv"><span>Set by</span><strong>{{ d.createdByEmail }}</strong></div>
+              <div class="td__kv"><span>Created</span><strong>{{ d.createdAt | slice:0:10 }}</strong></div>
+              @if (d.notes) {
+                <div class="td__kv"><span>Notes</span><strong>{{ d.notes }}</strong></div>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="td__muted td__pad">No discount configured — this tenant is billed at list price.</div>
+        }
+      </div>
+
+      <div class="td__panel">
+        <div class="td__panel-head">History</div>
+        @if (discountHistory().length === 0) {
+          <div class="td__muted td__pad">No discount history.</div>
+        } @else {
+          <table class="td__history">
+            <thead>
+              <tr><th>Percent</th><th>Effective from</th><th>Status</th><th>Set by</th><th>Notes</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (d of discountHistory(); track d.oid) {
+                <tr [class.td__row--future]="isFutureDiscount(d)">
+                  <td><strong>{{ d.discountPercent }}%</strong></td>
+                  <td>{{ d.effectiveFrom | slice:0:10 }}</td>
+                  <td>
+                    @if (isFutureDiscount(d)) { <span class="chip chip-info">SCHEDULED</span> }
+                    @else if (d.active) { <span class="chip chip-success">ACTIVE</span> }
+                    @else { <span class="chip chip-muted">PAST</span> }
+                  </td>
+                  <td>{{ d.createdByEmail }}</td>
+                  <td class="td__muted">{{ d.notes || '—' }}</td>
+                  <td>
+                    @if (isFutureDiscount(d)) {
+                      <button mat-icon-button (click)="deleteFutureDiscount(d)" matTooltip="Cancel scheduled discount">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+
+    <!-- ACTIVITY -->
+    @if (activeTab() === 'activity') {
+      <div class="td__panel">
+        <div class="td__panel-head">Recent activity</div>
+        <div class="td__muted td__pad">
+          Full per-tenant activity (agent events, admin actions, login history) lands in a later slice.
+          See <a routerLink="/superadmin/audit-logs">audit logs</a> for super-admin actions on this tenant.
+        </div>
+      </div>
+    }
+  }
+</div>

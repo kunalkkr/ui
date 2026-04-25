@@ -1,0 +1,183 @@
+<div class="check-list">
+
+  <!-- ============= FILTER BAR ============= -->
+  <div class="filter-bar">
+    <mat-form-field appearance="outline" class="filter-search">
+      <mat-label>Search</mat-label>
+      <input matInput
+             [(ngModel)]="searchText"
+             (ngModelChange)="onFilterChange()"
+             placeholder="Check ID or name">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-select">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()">
+        <mat-option value="">All</mat-option>
+        <mat-option value="PASS">Pass</mat-option>
+        <mat-option value="FAIL">Fail</mat-option>
+        <mat-option value="WARN">Warn</mat-option>
+        <mat-option value="ERROR">Error</mat-option>
+        <mat-option value="SKIP">Skip</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-select">
+      <mat-label>Severity</mat-label>
+      <mat-select [(ngModel)]="severityFilter" (ngModelChange)="onFilterChange()">
+        <mat-option value="">All</mat-option>
+        <mat-option value="critical">Critical</mat-option>
+        <mat-option value="high">High</mat-option>
+        <mat-option value="medium">Medium</mat-option>
+        <mat-option value="low">Low</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (searchText || statusFilter || severityFilter) {
+      <button mat-stroked-button class="clear-btn" (click)="clearFilters()">
+        <mat-icon>clear</mat-icon> Clear
+      </button>
+    }
+
+    <span class="filter-spacer"></span>
+
+    <div class="result-count">
+      <strong>{{ dataSource.data.length }}</strong> of {{ counts().total }}
+      <span class="count-detail">
+        · {{ counts().passed }} passed · {{ counts().failed }} failed
+      </span>
+    </div>
+  </div>
+
+  <!-- ============= LOADING / EMPTY / TABLE ============= -->
+  @if (loading()) {
+    <div class="state-wrap">
+      <mat-spinner diameter="32"></mat-spinner>
+      <p>Loading check results…</p>
+    </div>
+  } @else if (counts().total === 0) {
+    <div class="state-wrap">
+      <mat-icon>inbox</mat-icon>
+      <p>No check results found for this scan.</p>
+    </div>
+  } @else if (dataSource.data.length === 0) {
+    <div class="state-wrap">
+      <mat-icon>filter_alt_off</mat-icon>
+      <p>No checks match the current filters.</p>
+      <button mat-stroked-button (click)="clearFilters()">Clear filters</button>
+    </div>
+  } @else {
+    <div class="check-list__scroll">
+    <table mat-table
+           [dataSource]="dataSource"
+           multiTemplateDataRows
+           class="check-table">
+
+      <!-- Status icon column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="col-status">Status</th>
+        <td mat-cell *matCellDef="let row" class="col-status">
+          <mat-icon [class]="statusClass(row.status)"
+                    [matTooltip]="row.status">
+            {{ statusIcon(row.status) }}
+          </mat-icon>
+        </td>
+      </ng-container>
+
+      <!-- Severity pill column -->
+      <ng-container matColumnDef="severity">
+        <th mat-header-cell *matHeaderCellDef class="col-severity">Severity</th>
+        <td mat-cell *matCellDef="let row" class="col-severity">
+          <span class="sev-pill sev-{{ row.severity }}">{{ row.severity }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Check ID column -->
+      <ng-container matColumnDef="checkId">
+        <th mat-header-cell *matHeaderCellDef class="col-id">Check ID</th>
+        <td mat-cell *matCellDef="let row" class="col-id">
+          <code>{{ row.checkId }}</code>
+        </td>
+      </ng-container>
+
+      <!-- Check name column -->
+      <ng-container matColumnDef="checkName">
+        <th mat-header-cell *matHeaderCellDef>Check Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.checkName }}</td>
+      </ng-container>
+
+      <!-- Duration column -->
+      <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef class="col-duration">Duration</th>
+        <td mat-cell *matCellDef="let row" class="col-duration">{{ row.durationMs }} ms</td>
+      </ng-container>
+
+      <!-- Actions column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="col-actions"></th>
+        <td mat-cell *matCellDef="let row" class="col-actions" (click)="$event.stopPropagation()">
+          @if (row.status === 'FAIL') {
+            <button mat-flat-button
+                    color="primary"
+                    class="action-btn"
+                    (click)="onFix(row, $event)"
+                    matTooltip="Apply auto-fix for this check">
+              <mat-icon>build</mat-icon> Fix
+            </button>
+          }
+          <button mat-icon-button
+                  class="action-btn"
+                  (click)="onRescan(row, $event)"
+                  matTooltip="Re-scan this check only">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Expansion detail row -->
+      <ng-container matColumnDef="expandedDetail">
+        <td mat-cell *matCellDef="let row"
+            [attr.colspan]="displayedColumns.length">
+          <div class="detail-panel"
+               [@detailExpand]="row === expandedRow() ? 'expanded' : 'collapsed'">
+            @if (row === expandedRow()) {
+              @if (row.detail) {
+                <div class="detail-section">
+                  <h4>Detail</h4>
+                  <p>{{ row.detail }}</p>
+                </div>
+              }
+              @if (row.evidence) {
+                <div class="detail-section">
+                  <h4>Evidence</h4>
+                  <pre class="evidence">{{ row.evidence }}</pre>
+                </div>
+              }
+              @if (row.remediation) {
+                <div class="detail-section">
+                  <h4>Remediation Guidance</h4>
+                  <p class="remediation">{{ row.remediation }}</p>
+                </div>
+              }
+              @if (!row.detail && !row.evidence && !row.remediation) {
+                <p class="no-detail">No additional detail for this check.</p>
+              }
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: displayedColumns;"
+          class="data-row"
+          [class.expanded]="expandedRow() === row"
+          (click)="toggleExpand(row)"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: ['expandedDetail']; when: isExpansionRow"
+          class="detail-row"></tr>
+    </table>
+    </div>
+  }
+</div>

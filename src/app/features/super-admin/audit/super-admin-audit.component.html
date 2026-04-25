@@ -1,0 +1,102 @@
+<div class="au">
+  <div class="au__top">
+    <vy-page-header title="Audit Logs" subtitle="Every super-admin action is logged here."></vy-page-header>
+    <div class="au__top-actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="au__filters">
+    <mat-form-field appearance="outline" class="au__filter">
+      <mat-label>Filter by tenant ID</mat-label>
+      <input matInput [(ngModel)]="tenantFilter" (keyup.enter)="applyFilters()" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="au__filter">
+      <mat-label>Filter by action</mat-label>
+      <input matInput [(ngModel)]="actionFilter" (keyup.enter)="applyFilters()" placeholder="e.g. LICENSE_CREATE" />
+    </mat-form-field>
+    <div class="au__filter-actions">
+      <button mat-flat-button color="primary" (click)="applyFilters()">
+        <mat-icon>filter_alt</mat-icon>
+        Apply
+      </button>
+      @if (tenantFilter || actionFilter) {
+        <button mat-button (click)="clearFilters()">Clear</button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="au__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+      <span>Loading audit logs…</span>
+    </div>
+  } @else if (logs().length === 0) {
+    <vy-empty-state
+      icon="history"
+      title="No audit entries"
+      [message]="(tenantFilter || actionFilter) ? 'No entries match these filters.' : 'No super-admin actions recorded yet.'"
+    ></vy-empty-state>
+  } @else {
+    <div class="au__table">
+      <table>
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Admin</th>
+            <th>Action</th>
+            <th>Target</th>
+            <th>IP</th>
+            <th class="au__col-exp"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of logs(); track log.oid) {
+            <tr (click)="toggleExpand(log.oid)" class="au__row" [class.expanded]="expanded() === log.oid">
+              <td class="au__time">{{ log.createdAt | date:'MMM d, y, HH:mm:ss' }}</td>
+              <td>
+                <div class="au__email">{{ log.adminEmail }}</div>
+                <div class="au__muted">{{ log.adminId.slice(0, 8) }}…</div>
+              </td>
+              <td>
+                <span class="chip" [class]="actionClass(log.action)">{{ log.action }}</span>
+              </td>
+              <td>
+                <div class="au__target">
+                  @if (log.targetEntity) { <strong>{{ log.targetEntity }}</strong> }
+                  @if (log.targetId) { <small class="au__muted">{{ log.targetId.slice(0, 12) }}…</small> }
+                  @if (log.targetTenantId) {
+                    <span class="chip chip-muted">tenant {{ log.targetTenantId.slice(0, 8) }}…</span>
+                  }
+                </div>
+              </td>
+              <td class="au__muted">{{ log.ipAddress || '—' }}</td>
+              <td class="au__col-exp">
+                <mat-icon>{{ expanded() === log.oid ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </td>
+            </tr>
+            @if (expanded() === log.oid) {
+              <tr class="au__drawer">
+                <td colspan="6">
+                  <div class="au__drawer-head">Payload</div>
+                  <pre class="au__json">{{ formatDetails(log.details) }}</pre>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      [pageIndex]="page"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  }
+</div>

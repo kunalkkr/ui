@@ -1,0 +1,13 @@
+<vy-page-header title="Alerts" subtitle="Manage alert rules, view logs, and configure notifications">
+  <button mat-stroked-button (click)="openSmtpDialog()">
+    <mat-icon>email</mat-icon> SMTP Config
+  </button>
+</vy-page-header>
+<mat-tab-group>
+  <mat-tab label="Rules">
+    <vy-alert-rules />
+  </mat-tab>
+  <mat-tab label="Logs">
+    <vy-alert-logs />
+  </mat-tab>
+</mat-tab-group>

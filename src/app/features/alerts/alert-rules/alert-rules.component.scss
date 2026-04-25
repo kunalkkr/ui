@@ -1,0 +1,23 @@
+.rules-header { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.full-width { width: 100%; }
+
+@media (max-width: 768px) {
+  .rules-header { margin-bottom: 12px; }
+
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    table {
+      min-width: 500px;
+    }
+  }
+}

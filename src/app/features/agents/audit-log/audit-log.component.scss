@@ -1,0 +1,25 @@
+.filter-field { min-width: 200px; }
+.table-container { background: var(--vy-bg-surface); border: 1px solid var(--vy-border); border-radius: var(--vy-radius); overflow: hidden; }
+.full-width { width: 100%; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.text-sm { font-size: 0.8rem; }
+.action-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--vy-bg-elevated);
+  color: var(--vy-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.details-text {
+  color: var(--vy-text-muted);
+  max-width: 300px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 768px) { .table-container { overflow-x: auto; } }

@@ -1,0 +1,140 @@
+<div class="tl">
+  <div class="tl__top">
+    <vy-page-header title="Tenants" subtitle="Every customer on the platform — impersonate, suspend, or review."></vy-page-header>
+    <div class="tl__top-actions">
+      <button mat-stroked-button (click)="loadTenants()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="tl__filters">
+    <div class="tl__search">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="onSearch()"
+        placeholder="Search by company name…"
+      />
+      @if (searchTerm) {
+        <button mat-icon-button (click)="searchTerm=''; onSearch()" matTooltip="Clear">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+
+    <div class="tl__chips">
+      <button class="tl__chip" [class.active]="statusFilter()==='all'" (click)="setStatus('all')">All</button>
+      <button class="tl__chip" [class.active]="statusFilter()==='active'" (click)="setStatus('active')">Active</button>
+      <button class="tl__chip" [class.active]="statusFilter()==='suspended'" (click)="setStatus('suspended')">Suspended</button>
+    </div>
+
+    <span class="tl__count">{{ totalElements() }} total</span>
+  </div>
+
+  @if (someSelected()) {
+    <div class="tl__bulk">
+      <span class="tl__bulk-count">{{ selectedIds().size }} selected</span>
+      <button mat-stroked-button color="warn" (click)="bulkSuspend()">
+        <mat-icon>pause_circle</mat-icon>
+        Suspend selected
+      </button>
+      <button mat-button (click)="clearSelection()">Clear</button>
+    </div>
+  }
+
+  <div class="tl__table">
+    @if (loading()) {
+      <div class="tl__state">
+        <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+        <span>Loading tenants…</span>
+      </div>
+    } @else if (filteredTenants().length === 0) {
+      <vy-empty-state
+        icon="business"
+        title="No tenants found"
+        [message]="searchTerm ? 'Try a different search term.' : 'No tenants match this filter.'"
+      ></vy-empty-state>
+    } @else {
+      <table class="tl__grid">
+        <thead>
+          <tr>
+            <th class="tl__col-select">
+              <input type="checkbox" [checked]="allOnPageSelected()" (change)="toggleSelectAll()" />
+            </th>
+            <th>Company</th>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Users</th>
+            <th>Agents</th>
+            <th>License</th>
+            <th>Created</th>
+            <th class="tl__col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of filteredTenants(); track t.oid) {
+            <tr [class.selected]="selectedIds().has(t.oid)">
+              <td class="tl__col-select">
+                <input type="checkbox" [checked]="selectedIds().has(t.oid)" (change)="toggleSelect(t.oid)" />
+              </td>
+              <td>
+                <a class="tl__link" [routerLink]="['/superadmin/tenants', t.oid]">{{ t.companyName }}</a>
+                <div class="tl__sub">{{ t.oid.slice(0, 8) }}…</div>
+              </td>
+              <td>{{ t.subscriptionPlan || '—' }}</td>
+              <td>
+                <span class="chip" [class]="statusChip(t).class">
+                  <span class="chip__dot"></span>{{ statusChip(t).label }}
+                </span>
+              </td>
+              <td>{{ t.userCount }}</td>
+              <td>
+                <span class="tl__agent-split">
+                  <strong>{{ t.onlineAgentCount }}</strong>/{{ t.agentCount }}
+                  <small>online</small>
+                </span>
+              </td>
+              <td>
+                <span class="chip" [class]="licenseChip(t.licenseStatus)">{{ t.licenseStatus || 'NONE' }}</span>
+              </td>
+              <td class="tl__muted">{{ t.createdAt | slice:0:10 }}</td>
+              <td class="tl__col-actions">
+                <button mat-icon-button [matMenuTriggerFor]="rowMenu" matTooltip="Actions">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #rowMenu="matMenu">
+                  <button mat-menu-item [routerLink]="['/superadmin/tenants', t.oid]">
+                    <mat-icon>open_in_new</mat-icon> Open detail
+                  </button>
+                  <button mat-menu-item (click)="viewAs(t)">
+                    <mat-icon>visibility</mat-icon> View as tenant
+                  </button>
+                  @if (!t.isSuspended) {
+                    <button mat-menu-item (click)="suspendOne(t)">
+                      <mat-icon>pause_circle</mat-icon> Suspend
+                    </button>
+                  } @else {
+                    <button mat-menu-item (click)="reactivateOne(t)">
+                      <mat-icon>play_circle</mat-icon> Reactivate
+                    </button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      [pageIndex]="page"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  </div>
+</div>

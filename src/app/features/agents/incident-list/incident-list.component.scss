@@ -1,0 +1,47 @@
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--vy-text-primary); }
+  .stat-label { font-size: 0.75rem; color: var(--vy-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  &.critical .stat-value { color: var(--vy-error); }
+  &.warning .stat-value { color: var(--vy-warning); }
+}
+mat-expansion-panel {
+  background: var(--vy-bg-surface) !important;
+  border: 1px solid var(--vy-border);
+  margin-bottom: 8px !important;
+  border-radius: var(--vy-radius-sm) !important;
+}
+mat-panel-title { display: flex; align-items: center; gap: 12px; }
+.incident-type { font-weight: 600; color: var(--vy-text-primary); font-size: 0.85rem; }
+.link { color: var(--vy-primary); cursor: pointer; font-size: 0.8rem; &:hover { text-decoration: underline; } }
+.open-badge { background: rgba(239,68,68,0.15); color: var(--vy-error); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; margin-left: 8px; }
+.resolved-badge { background: rgba(16,185,129,0.15); color: var(--vy-success); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; margin-left: 8px; }
+.incident-body { padding: 8px 0; }
+.service-name { color: var(--vy-text-secondary); font-size: 0.85rem; margin-bottom: 12px; }
+.detail-section { margin-bottom: 16px;
+  h4 { color: var(--vy-text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+}
+.analysis { color: var(--vy-text-primary); line-height: 1.6; }
+.fix-code {
+  background: var(--vy-bg-primary);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-sm);
+  padding: 16px;
+  color: var(--vy-success);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

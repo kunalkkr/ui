@@ -1,0 +1,24 @@
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 480px;
+}
+
+.full-width { width: 100%; }
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vy-text-secondary);
+  margin: 12px 0 8px;
+}
+
+mat-checkbox { display: block; margin: 4px 0; }
+
+@media (max-width: 600px) {
+  .form-content {
+    min-width: unset;
+    width: 100%;
+  }
+}

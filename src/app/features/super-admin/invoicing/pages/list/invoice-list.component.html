@@ -1,0 +1,134 @@
+<div class="il">
+  <header class="il__head">
+    <div>
+      <h2 class="il__title">Invoicing</h2>
+      <p class="il__sub">Manage tenant invoices, payments, refunds, and overdue follow-ups</p>
+    </div>
+    <div class="il__head-actions">
+      <a mat-stroked-button routerLink="/superadmin/invoicing/config">
+        <mat-icon>settings</mat-icon>
+        Config
+      </a>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Download filtered list as CSV">
+        <mat-icon>file_download</mat-icon>
+        Export CSV
+      </button>
+      <button mat-stroked-button (click)="openBatchGenerate()" matTooltip="Create drafts for many tenants at once">
+        <mat-icon>playlist_add</mat-icon>
+        Batch generate
+      </button>
+      <button mat-flat-button color="primary" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        Create invoice
+      </button>
+    </div>
+  </header>
+
+  @if (stats(); as s) {
+    <div class="il__kpis">
+      <div class="il__kpi"><span class="il__kpi-label">Draft</span><span class="il__kpi-v">{{ s.draft }}</span></div>
+      <div class="il__kpi"><span class="il__kpi-label">Sent</span><span class="il__kpi-v">{{ s.sent }}</span></div>
+      <div class="il__kpi"><span class="il__kpi-label">Partial</span><span class="il__kpi-v">{{ s.partial }}</span></div>
+      <div class="il__kpi il__kpi--ok"><span class="il__kpi-label">Paid</span><span class="il__kpi-v">{{ s.paid }}</span></div>
+      <div class="il__kpi il__kpi--danger"><span class="il__kpi-label">Overdue</span><span class="il__kpi-v">{{ s.overdue }}</span></div>
+      <div class="il__kpi"><span class="il__kpi-label">Refunded</span><span class="il__kpi-v">{{ s.refunded }}</span></div>
+    </div>
+  }
+
+  <div class="il__filters">
+    <mat-form-field appearance="outline" class="il__f">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="filterStatus" (selectionChange)="load()">
+        <mat-option value="">All</mat-option>
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ statusLabel(s) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="il__f il__f--search">
+      <mat-label>Search invoice #</mat-label>
+      <input matInput [(ngModel)]="filterSearch" (keyup.enter)="load()" placeholder="INV-…" />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    @if (filterStatus() || filterSearch()) {
+      <button mat-button (click)="clearFilters()">
+        <mat-icon>clear</mat-icon>
+        Clear
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="il__state">
+      <mat-progress-spinner mode="indeterminate" diameter="32" />
+    </div>
+  } @else if (rows().length === 0) {
+    <div class="il__empty">
+      <mat-icon>receipt_long</mat-icon>
+      <p>No invoices match the current filters.</p>
+      <button mat-flat-button color="primary" (click)="openCreate()">Create first invoice</button>
+    </div>
+  } @else {
+    <div class="il__table-wrap">
+      <table mat-table [dataSource]="rows()" class="il__table">
+        <ng-container matColumnDef="number">
+          <th mat-header-cell *matHeaderCellDef>Invoice #</th>
+          <td mat-cell *matCellDef="let r">
+            <code class="il__code">{{ r.invoiceNumber }}</code>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tenant">
+          <th mat-header-cell *matHeaderCellDef>Tenant</th>
+          <td mat-cell *matCellDef="let r">{{ r.tenantName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>Period</th>
+          <td mat-cell *matCellDef="let r">{{ formatPeriod(r.periodMonth) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef class="il__num">Total</th>
+          <td mat-cell *matCellDef="let r" class="il__num">
+            <b>{{ r.currency }} {{ r.totalDue | number:'1.2-2' }}</b>
+            @if (r.totalPaid > 0) {
+              <div class="il__paid">paid {{ r.totalPaid | number:'1.2-2' }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="il__status" [attr.data-tone]="statusTone(r.status)">
+              {{ statusLabel(r.status) }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="due">
+          <th mat-header-cell *matHeaderCellDef>Due</th>
+          <td mat-cell *matCellDef="let r">
+            {{ r.dueAt ? (r.dueAt | date:'MMM d') : '—' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r">
+            <button mat-icon-button (click)="openDetail(r); $event.stopPropagation()" matTooltip="Open">
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let r; columns: displayedColumns"
+            class="il__row" (click)="openDetail(r)"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="onPage($event)"
+    />
+  }
+</div>

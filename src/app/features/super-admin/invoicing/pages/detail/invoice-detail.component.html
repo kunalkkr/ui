@@ -1,0 +1,248 @@
+<div class="id">
+  @if (loading()) {
+    <div class="id__state"><mat-progress-spinner mode="indeterminate" diameter="32" /></div>
+  } @else if (invoice()) {
+    @let i = invoice()!;
+    <header class="id__head">
+      <div>
+        <div class="id__breadcrumb">
+          <a routerLink="/superadmin/invoicing">Invoicing</a>
+          <mat-icon>chevron_right</mat-icon>
+          <span>{{ i.invoiceNumber }}</span>
+        </div>
+        <div class="id__title-row">
+          <h2 class="id__title">{{ i.invoiceNumber }}</h2>
+          <span class="id__status" [attr.data-tone]="statusTone(i.status)">{{ i.status }}</span>
+        </div>
+        <div class="id__meta">
+          <span>{{ i.tenantName }}</span>
+          <span>·</span>
+          <span>{{ formatPeriod(i.periodMonth) }}</span>
+          <span>·</span>
+          <span>{{ i.currency }}</span>
+          @if (i.dueAt) {
+            <span>·</span>
+            <span>Due {{ i.dueAt | date:'MMM d, y' }}</span>
+          }
+        </div>
+      </div>
+      <div class="id__head-actions">
+        @if (canSend()) {
+          <button mat-flat-button color="primary" (click)="onSend()">
+            <mat-icon>send</mat-icon>Send invoice
+          </button>
+        }
+        @if (canPay()) {
+          <button mat-flat-button color="primary" (click)="onRecordPayment()">
+            <mat-icon>payments</mat-icon>Record payment
+          </button>
+        }
+        <button mat-stroked-button [matMenuTriggerFor]="moreMenu">
+          <mat-icon>more_horiz</mat-icon>Actions
+        </button>
+        <mat-menu #moreMenu="matMenu">
+          @if (canSend()) {
+            <button mat-menu-item (click)="onDelete()">
+              <mat-icon>delete</mat-icon>Delete draft
+            </button>
+          } @else {
+            <button mat-menu-item (click)="onResend()">
+              <mat-icon>mail</mat-icon>Resend invoice
+            </button>
+          }
+          @if (canRefund()) {
+            <button mat-menu-item (click)="onRecordRefund()">
+              <mat-icon>undo</mat-icon>Record refund
+            </button>
+          }
+          @if (canAdjust()) {
+            <button mat-menu-item (click)="onAddAdjustment()">
+              <mat-icon>tune</mat-icon>Add adjustment
+            </button>
+          }
+          @if (canEdit()) {
+            <button mat-menu-item (click)="onEdit()">
+              <mat-icon>edit</mat-icon>Edit amounts
+            </button>
+          }
+          @if (canVoid()) {
+            <button mat-menu-item (click)="onVoid()">
+              <mat-icon>block</mat-icon>Void invoice
+            </button>
+          }
+        </mat-menu>
+      </div>
+    </header>
+
+    <div class="id__layout">
+      <!-- Left: invoice preview -->
+      <section class="id__preview">
+        <div class="id__preview-head">
+          <div>
+            <div class="id__preview-label">Bill to</div>
+            <div class="id__preview-to">{{ i.tenantName }}</div>
+          </div>
+          <div class="id__preview-meta">
+            <div><b>Invoice #</b> {{ i.invoiceNumber }}</div>
+            <div><b>Issued</b> {{ i.issuedAt | date:'MMM d, y' }}</div>
+            @if (i.dueAt) { <div><b>Due</b> {{ i.dueAt | date:'MMM d, y' }}</div> }
+          </div>
+        </div>
+
+        <table class="id__lines">
+          <thead>
+            <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+          </thead>
+          <tbody>
+            @for (line of i.lines; track line.oid) {
+              <tr [attr.data-type]="line.lineType">
+                <td>
+                  {{ line.description }}
+                  @if (line.reason) { <div class="id__line-reason">{{ line.reason }}</div> }
+                </td>
+                <td class="num">{{ line.quantity | number:'1.0-2' }}</td>
+                <td class="num">{{ line.unitPrice | number:'1.2-2' }}</td>
+                <td class="num">{{ line.amount | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="id__total">
+              <td colspan="3" class="num"><b>TOTAL DUE</b></td>
+              <td class="num"><b>{{ i.currency }} {{ i.totalDue | number:'1.2-2' }}</b></td>
+            </tr>
+            @if (i.fxRateToInr && i.currency !== 'INR') {
+              <tr class="id__fx">
+                <td colspan="3" class="num">≈ INR</td>
+                <td class="num">₹{{ (i.totalDue * i.fxRateToInr) | number:'1.2-2' }}  <small>(1 {{ i.currency }} = ₹{{ i.fxRateToInr }})</small></td>
+              </tr>
+            }
+          </tfoot>
+        </table>
+
+        @if (i.notes) {
+          <div class="id__notes">
+            <div class="id__preview-label">Internal notes</div>
+            <p>{{ i.notes }}</p>
+          </div>
+        }
+      </section>
+
+      <!-- Right: side panel -->
+      <aside class="id__side">
+        <!-- Summary -->
+        <div class="id__card">
+          <h3>Summary</h3>
+          <div class="id__kv">
+            <div><dt>Total due</dt><dd>{{ i.currency }} {{ i.totalDue | number:'1.2-2' }}</dd></div>
+            <div><dt>Paid</dt><dd class="ok">{{ i.currency }} {{ i.totalPaid | number:'1.2-2' }}</dd></div>
+            <div><dt>Refunded</dt><dd class="warn">{{ i.currency }} {{ i.totalRefunded | number:'1.2-2' }}</dd></div>
+            <div><dt>Remaining</dt><dd><b>{{ i.currency }} {{ i.remainingDue | number:'1.2-2' }}</b></dd></div>
+          </div>
+        </div>
+
+        <!-- Payments -->
+        <div class="id__card">
+          <div class="id__card-head">
+            <h3>Payments</h3>
+            @if (canPay()) {
+              <button mat-button color="primary" (click)="onRecordPayment()">
+                <mat-icon>add</mat-icon>Record
+              </button>
+            }
+          </div>
+          @if (i.payments.length === 0) {
+            <p class="id__muted">No payments yet.</p>
+          } @else {
+            <ul class="id__list">
+              @for (p of i.payments; track p.oid) {
+                <li [class.id__list-item--reversed]="p.reversedAt">
+                  <div class="id__list-main">
+                    <div><b>{{ p.paymentCurrency }} {{ p.paymentAmount | number:'1.2-2' }}</b>
+                      @if (p.paymentCurrency !== p.invoiceCurrency) {
+                        <span class="id__fx-note">= {{ p.invoiceCurrency }} {{ p.convertedAmount | number:'1.2-2' }} (rate {{ p.exchangeRate }})</span>
+                      }
+                    </div>
+                    <div class="id__list-sub">
+                      {{ p.paymentMethodLabel }}
+                      @if (p.reference) { · {{ p.reference }} }
+                      · {{ p.receivedAt | date:'MMM d' }}
+                    </div>
+                    @if (p.reversedAt) {
+                      <div class="id__list-reversed">Reversed: {{ p.reversalReason }}</div>
+                    }
+                  </div>
+                  @if (!p.reversedAt) {
+                    <button mat-icon-button (click)="onReversePayment(p.oid)" matTooltip="Reverse">
+                      <mat-icon>undo</mat-icon>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- Refunds -->
+        @if (i.refunds.length > 0) {
+          <div class="id__card">
+            <h3>Refunds</h3>
+            <ul class="id__list">
+              @for (r of i.refunds; track r.oid) {
+                <li [class.id__list-item--reversed]="r.reversedAt">
+                  <div class="id__list-main">
+                    <div><b>{{ r.refundCurrency }} {{ r.refundAmount | number:'1.2-2' }}</b>
+                      @if (r.refundCurrency !== r.invoiceCurrency) {
+                        <span class="id__fx-note">= {{ r.invoiceCurrency }} {{ r.convertedAmount | number:'1.2-2' }} (rate {{ r.exchangeRate }})</span>
+                      }
+                    </div>
+                    <div class="id__list-sub">
+                      {{ r.refundReasonLabel }} · {{ r.refundMethodLabel }}
+                      @if (r.reference) { · {{ r.reference }} }
+                      · {{ r.refundedAt | date:'MMM d' }}
+                    </div>
+                    @if (r.reversedAt) {
+                      <div class="id__list-reversed">Reversed: {{ r.reversalReason }}</div>
+                    }
+                  </div>
+                  @if (!r.reversedAt) {
+                    <button mat-icon-button (click)="onReverseRefund(r.oid)" matTooltip="Reverse">
+                      <mat-icon>undo</mat-icon>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- Revisions / timeline -->
+        @if (i.revisions.length > 0) {
+          <div class="id__card">
+            <h3>Revisions</h3>
+            <ul class="id__list id__list--timeline">
+              @for (r of i.revisions; track r.oid) {
+                <li>
+                  <div class="id__list-main">
+                    <div><b>v{{ r.revisionNumber }} · {{ r.changeType }}</b>
+                      @if (r.fieldName) { <span class="id__muted"> ({{ r.fieldName }})</span> }
+                    </div>
+                    <div class="id__list-sub">
+                      {{ r.reason }}
+                      @if (r.oldValue != null && r.newValue != null) {
+                        <div class="id__revision-values">
+                          <code>{{ r.oldValue }}</code> → <code>{{ r.newValue }}</code>
+                        </div>
+                      }
+                    </div>
+                    <div class="id__muted">{{ r.changedAt | date:'MMM d, y · HH:mm' }}</div>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</div>

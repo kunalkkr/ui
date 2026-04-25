@@ -1,0 +1,45 @@
+.an { display: flex; flex-direction: column; gap: 16px; }
+.an__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.an__top-actions { display: flex; gap: 8px; }
+
+.an__form {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.an__form-head { display: flex; align-items: center; gap: 8px; color: var(--vy-text-primary); }
+.an__form-head mat-icon { color: var(--vy-primary); }
+.an__form-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.an__full { width: 100%; }
+.an__sev { width: 240px; }
+.an__form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.an__state { display: flex; align-items: center; gap: 10px; padding: 40px; justify-content: center; color: var(--vy-text-muted); font-size: 13px; }
+
+.an__list { display: flex; flex-direction: column; gap: 10px; }
+.an__item {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  padding: 14px 16px;
+}
+.an__item--inactive { opacity: 0.65; }
+
+.an__item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.an__title { margin: 0; font-size: 14px; font-weight: 600; color: var(--vy-text-primary); flex: 1; min-width: 0; }
+.an__date { font-size: 11px; color: var(--vy-text-muted); }
+.an__del { margin-left: auto; }
+
+.an__body { margin: 8px 0; color: var(--vy-text-secondary); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.an__meta { display: flex; gap: 12px; align-items: center; font-size: 11px; color: var(--vy-text-muted); flex-wrap: wrap; }
+.an__meta mat-icon { font-size: 14px; height: 14px; width: 14px; vertical-align: middle; margin-right: 2px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; border: 1px solid transparent; }
+.chip mat-icon { font-size: 14px; height: 14px; width: 14px; }
+.chip-success { background: rgba(16,185,129,0.14); color: var(--vy-success); border-color: rgba(16,185,129,0.3); }
+.chip-warn { background: rgba(245,158,11,0.14); color: var(--vy-warning); border-color: rgba(245,158,11,0.3); }
+.chip-danger { background: rgba(239,68,68,0.14); color: var(--vy-error); border-color: rgba(239,68,68,0.3); }
+.chip-info { background: rgba(14,165,233,0.14); color: var(--vy-info); border-color: rgba(14,165,233,0.3); }
+.chip-muted { background: var(--vy-bg-elevated); color: var(--vy-text-muted); border-color: var(--vy-border); }

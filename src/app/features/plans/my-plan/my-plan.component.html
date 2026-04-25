@@ -1,0 +1,186 @@
+<div class="mp">
+  <!-- Plan snapshot (hero) -->
+  <vy-savings-hero />
+
+  <!-- Usage + features two-column -->
+  <div class="mp__grid">
+    <!-- LEFT: current plan detail + CTA -->
+    <section class="mp__card mp__card--wide">
+      <div class="mp__card-head">
+        <div>
+          <div class="mp__card-tier">{{ cfg().icon }} {{ cfg().label }} plan</div>
+          <div class="mp__card-sub">{{ cfg().description }}</div>
+        </div>
+        <div class="mp__card-price">
+          @if (cfg().monthlyPrice === 'custom') {
+            <span>Custom</span>
+          } @else {
+            <span>${{ cfg().monthlyPrice }}</span><small>/mo</small>
+          }
+        </div>
+      </div>
+
+      <div class="mp__features">
+        <div class="mp__features-title">What's included in {{ cfg().label }}</div>
+        <ul>
+          @for (f of featureBullets(); track f.label) {
+            <li [class.mp__feat--off]="!f.included">
+              <mat-icon>{{ f.included ? 'check_circle' : 'remove_circle_outline' }}</mat-icon>
+              <span>{{ f.label }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="mp__cta-row">
+        <button mat-flat-button color="primary" (click)="goToCompare()">
+          <mat-icon>trending_up</mat-icon>
+          Compare &amp; upgrade
+        </button>
+        @if (tier() === 'FREE') {
+          <button mat-stroked-button (click)="startTrial()">Start 14-day trial</button>
+        }
+      </div>
+    </section>
+
+    <!-- RIGHT: usage stack -->
+    <div class="mp__right">
+      <!-- Agents / seats -->
+      <section class="mp__card">
+        <div class="mp__card-head">
+          <div class="mp__card-title">
+            <mat-icon>sensors</mat-icon>
+            <span>Agents</span>
+          </div>
+        </div>
+        @if (!hasRealLicense()) {
+          <p class="mp__muted">No active license — Free tier limit is 1 agent.</p>
+        } @else {
+          <div class="mp__seats-num">
+            <span class="mp__seats-used">{{ usedSeats() }}</span>
+            <span class="mp__seats-sep">/</span>
+            <span class="mp__seats-max">{{ agentsLimitLabel() }}</span>
+          </div>
+          @if (maxSeats() > 0) {
+            <mat-progress-bar mode="determinate" [value]="seatPct()" [color]="seatPct() >= 85 ? 'warn' : 'primary'"></mat-progress-bar>
+          }
+          <div class="mp__seats-sub">{{ licenseStore.availableSeats() }} available</div>
+        }
+      </section>
+
+      <!-- Capacity -->
+      <section class="mp__card">
+        <div class="mp__card-head">
+          <div class="mp__card-title">
+            <mat-icon>inventory_2</mat-icon>
+            <span>Capacity &amp; retention</span>
+          </div>
+        </div>
+        <dl class="mp__kv">
+          <div><dt>Services</dt><dd>up to {{ servicesLimitLabel() }}</dd></div>
+          <div><dt>Status pages</dt><dd>{{ statusPagesLabel() }}</dd></div>
+          <div><dt>Metric retention</dt><dd>{{ retentionLabel() }}</dd></div>
+          <div><dt>Log retention</dt><dd>{{ cfg().limits.logRetentionDays }} days</dd></div>
+          <div><dt>Support</dt><dd class="mp__cap">{{ cfg().support }}</dd></div>
+        </dl>
+      </section>
+
+      <!-- License / activation -->
+      <section class="mp__card">
+        <div class="mp__card-head">
+          <div class="mp__card-title">
+            <mat-icon>vpn_key</mat-icon>
+            <span>License</span>
+          </div>
+        </div>
+        @if (hasRealLicense() && license(); as l) {
+          <dl class="mp__kv">
+            <div><dt>Status</dt><dd>{{ licenseStore.status() }}</dd></div>
+            <div><dt>Plan</dt><dd>{{ cfg().label }}</dd></div>
+            @if (licenseStore.daysUntilExpiry() != null) {
+              <div><dt>Days left</dt><dd>{{ licenseStore.daysUntilExpiry() }}</dd></div>
+            }
+          </dl>
+          @if (l.licenseKey) {
+            <vy-copy-field [value]="l.licenseKey" label="License key" [mono]="true" />
+          }
+        } @else {
+          <div class="mp__activate">
+            <label class="mp__label">Have a license key?</label>
+            <mat-form-field appearance="outline" class="mp__full">
+              <input matInput [(ngModel)]="licenseKeyInput" placeholder="VYO-XXXX-XXXX-XXXX-XXXX" />
+            </mat-form-field>
+            <button mat-flat-button color="primary" (click)="activate()" [disabled]="!licenseKeyInput || activating()">
+              @if (activating()) { Activating… } @else { Activate }
+            </button>
+            <div class="mp__hint">Activation is one-time and connects to the Vyomira license server.</div>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+
+  <!-- Seats table (only when there's an active license) -->
+  @if (hasRealLicense()) {
+    <section class="mp__card mp__card--wide">
+      <div class="mp__card-head">
+        <div class="mp__card-title"><mat-icon>devices</mat-icon><span>Claimed agents</span></div>
+        <span class="mp__muted">{{ seats().length }} agents</span>
+      </div>
+      @if (loadingSeats()) {
+        <p class="mp__muted">Loading agents…</p>
+      } @else if (seats().length === 0) {
+        <p class="mp__muted">No agents have claimed seats yet.</p>
+      } @else {
+        <table class="mp__table">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Hostname</th>
+              <th>IP</th>
+              <th>Fingerprint</th>
+              <th>Last heartbeat</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of seats(); track s.oid) {
+              <tr>
+                <td>{{ s.agentLabel || '—' }}</td>
+                <td class="mp__mono">{{ s.hostname }}</td>
+                <td class="mp__muted">{{ s.ipAddress }}</td>
+                <td class="mp__mono mp__truncate">{{ s.hardwareFingerprint.slice(0, 14) }}…</td>
+                <td class="mp__muted">{{ s.lastHeartbeatAt | slice:0:16 }}</td>
+                <td>
+                  <button mat-icon-button (click)="releaseSeat(s)" matTooltip="Release seat">
+                    <mat-icon>link_off</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+
+  <!-- Trust row -->
+  <section class="mp__trust">
+    <div class="mp__trust-item">
+      <span class="mp__trust-icon">🔒</span>
+      <div><b>Read-only cloud access</b><div>We never provision resources. Your accounts stay yours.</div></div>
+    </div>
+    <div class="mp__trust-item">
+      <span class="mp__trust-icon">⏸</span>
+      <div><b>Cancel anytime</b><div>Switch plans monthly. Prorated. No penalties.</div></div>
+    </div>
+    <div class="mp__trust-item">
+      <span class="mp__trust-icon">📄</span>
+      <div><b>30-day data retention</b><div>If you cancel, your data sticks around for 30 days so you can re-activate.</div></div>
+    </div>
+    <div class="mp__trust-item">
+      <span class="mp__trust-icon">✅</span>
+      <div><b>SOC 2 · ISO 27001</b><div>Available on <a routerLink="/contact" [queryParams]="{ topic: 'compliance' }">request</a>.</div></div>
+    </div>
+  </section>
+</div>

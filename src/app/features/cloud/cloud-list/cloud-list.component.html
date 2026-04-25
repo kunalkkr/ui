@@ -1,0 +1,105 @@
+<vy-page-header title="Cloud Accounts" subtitle="Aggregated under Vyomira — one invoice across every provider you connect.">
+  <button mat-flat-button color="primary" *vyHasPermission="connectPermission" (click)="openConnectDialog()">
+    <mat-icon>add</mat-icon> Connect Account
+  </button>
+</vy-page-header>
+
+<div class="cl__aggregation">
+  <mat-icon>info</mat-icon>
+  <div>
+    <strong>How aggregation works.</strong>
+    Vyomira pays each cloud provider on your behalf and bills you a single monthly invoice. If your account was activated through a referral,
+    the referral discount is applied automatically on your cloud invoices — see <b>Billing → Invoices</b>.
+  </div>
+</div>
+
+@if (!loading() && accounts().length === 0) {
+  <vy-empty-state icon="cloud_off" title="No cloud accounts" message="Connect your first cloud provider to get started" actionLabel="Connect Account" (action)="openConnectDialog()" />
+} @else {
+  <!-- Desktop: Table view -->
+  <div class="table-container desktop-only">
+    <table mat-table [dataSource]="dataSource" class="full-width">
+      <ng-container matColumnDef="provider">
+        <th mat-header-cell *matHeaderCellDef>Provider</th>
+        <td mat-cell *matCellDef="let row"><vy-cloud-provider-icon [provider]="row.providerName" /></td>
+      </ng-container>
+      <ng-container matColumnDef="accountName">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.accountName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="region">
+        <th mat-header-cell *matHeaderCellDef>Region</th>
+        <td mat-cell *matCellDef="let row">{{ row.region }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row"><vy-status-badge [status]="row.statusName" /></td>
+      </ng-container>
+      <ng-container matColumnDef="lastSyncAt">
+        <th mat-header-cell *matHeaderCellDef>Last Sync</th>
+        <td mat-cell *matCellDef="let row">{{ row.lastSyncTime | relativeTime }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="actions-cell">
+            @if (isSyncing(row)) {
+              <vy-backfill-progress [accountId]="row.oid" />
+            } @else {
+              <button mat-icon-button matTooltip="Sync historical billing data" *vyHasPermission="backfillPermission" (click)="openBackfillDialog(row)" [disabled]="row.statusName !== 'CONNECTED'">
+                <mat-icon>history</mat-icon>
+              </button>
+            }
+            <button mat-icon-button matTooltip="Delete account" *vyHasPermission="deletePermission" (click)="deleteAccount(row)" class="delete-btn">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+    <mat-paginator [length]="totalElements()" [pageSize]="10" [pageSizeOptions]="[5,10,25]" (page)="onPage($event)" showFirstLastButtons />
+  </div>
+
+  <!-- Mobile: Card view -->
+  <div class="card-list mobile-only">
+    @for (row of accounts(); track row.oid) {
+      <div class="list-card">
+        <div class="list-card__top">
+          <vy-cloud-provider-icon [provider]="row.providerName" />
+          <vy-status-badge [status]="row.statusName" />
+        </div>
+        <div class="list-card__name">{{ row.accountName }}</div>
+        <div class="list-card__meta">
+          <span><mat-icon>location_on</mat-icon> {{ row.region }}</span>
+          <span><mat-icon>schedule</mat-icon> {{ row.lastSyncTime | relativeTime }}</span>
+        </div>
+        <div class="list-card__actions">
+          @if (isSyncing(row)) {
+            <vy-backfill-progress [accountId]="row.oid" />
+          } @else {
+            <button mat-icon-button *vyHasPermission="backfillPermission" (click)="openBackfillDialog(row)" [disabled]="row.statusName !== 'CONNECTED'">
+              <mat-icon>history</mat-icon>
+            </button>
+          }
+          <button mat-icon-button *vyHasPermission="deletePermission" (click)="deleteAccount(row)" class="delete-btn">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+    <mat-paginator [length]="totalElements()" [pageSize]="10" [pageSizeOptions]="[5,10,25]" (page)="onPage($event)" />
+  </div>
+}
+
+@if (licenseStore.tier() === 'FREE' && accounts().length > 0) {
+  <div class="cl__upsell">
+    <span class="cl__upsell-icon">💡</span>
+    <div class="cl__upsell-body">
+      <div class="cl__upsell-title">Want live health monitoring on these accounts?</div>
+      <div class="cl__upsell-sub">Cloud Monitors (RDS, Lambda, Cloud SQL, Azure Storage…) run on paid plans and use these same credentials. Upgrade to unlock incidents, on-call, and AI root-cause for your cloud workloads.</div>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/plans/compare">See plans</a>
+  </div>
+}

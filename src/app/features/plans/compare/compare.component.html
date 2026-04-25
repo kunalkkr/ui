@@ -1,0 +1,188 @@
+<div class="cp">
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="cp-hero">
+    <span class="cp-hero__eyebrow">✦ Built for teams that run infrastructure</span>
+    <h1 class="cp-hero__title">Stop getting paged at 2am for things you already knew about.</h1>
+    <p class="cp-hero__sub">
+      Real-time service monitoring, incident triage with AI root-cause, and automated remediation — across every VM, container, and cloud you already use.
+    </p>
+    <div class="cp-hero__trust">
+      <span>No credit card required</span>
+      <span>Cancel anytime</span>
+      <span>30-day data retention after cancel</span>
+    </div>
+  </section>
+
+  <!-- ═══════════ BILLING TOGGLE ═══════════ -->
+  <div class="cp-billing">
+    <button type="button"
+            class="cp-billing__opt"
+            [class.active]="billing() === 'monthly'"
+            (click)="billing.set('monthly')">
+      Monthly
+    </button>
+    <button type="button"
+            class="cp-billing__opt"
+            [class.active]="billing() === 'annual'"
+            (click)="billing.set('annual')">
+      Annual <span class="cp-billing__save">Save 20%</span>
+    </button>
+  </div>
+
+  <!-- ═══════════ PLAN CARDS ═══════════ -->
+  <div class="cp-plans">
+    @for (t of tiers; track t) {
+      @let cfg = configFor(t);
+      @let price = priceFor(t);
+      <div class="cp-plan"
+           [class.cp-plan--popular]="cfg.popular"
+           [class.cp-plan--current]="t === currentTier()">
+        @if (cfg.popular) { <div class="cp-plan__badge">Most popular</div> }
+        @if (t === currentTier()) { <div class="cp-plan__current-chip">Your plan</div> }
+
+        <div class="cp-plan__head">
+          <div class="cp-plan__name">{{ cfg.label }}</div>
+          <div class="cp-plan__tag">{{ cfg.tagline }}</div>
+        </div>
+
+        <div class="cp-plan__price">
+          <div class="cp-plan__price-row">
+            <span class="cp-plan__price-amount">{{ price.amount }}</span>
+            @if (price.cadence) { <span class="cp-plan__price-cadence">{{ price.cadence }}</span> }
+          </div>
+          @if (price.note) { <div class="cp-plan__price-note">{{ price.note }}</div> }
+        </div>
+
+        <button type="button"
+                class="cp-plan__cta"
+                [class.cp-plan__cta--primary]="ctaVariantFor(t) === 'primary'"
+                [class.cp-plan__cta--ghost]="ctaVariantFor(t) === 'ghost'"
+                [disabled]="t === currentTier()"
+                (click)="onPick(t)">
+          {{ ctaLabelFor(t) }}
+        </button>
+
+        <ul class="cp-plan__features">
+          @for (h of cfg.highlights; track h) {
+            <li>{{ h }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <!-- ═══════════ REFERRAL RIBBON ═══════════ -->
+  <section class="cp-referral">
+    <div class="cp-referral__icon">🤝</div>
+    <div>
+      <div class="cp-referral__title">Got referred by a customer? Your cloud bill already has a discount.</div>
+      <div class="cp-referral__sub">Referral rewards are separate from your plan — they apply automatically to every cloud invoice. See <b>Billing → Invoices</b>.</div>
+    </div>
+    <a mat-stroked-button routerLink="/plans/invoices">See my invoices</a>
+  </section>
+
+  <!-- ═══════════ FEATURE MATRIX ═══════════ -->
+  <div class="cp-section-title">
+    Compare every feature
+    <small>Exactly what you get at each tier</small>
+  </div>
+  <div class="cp-matrix">
+    <table>
+      <thead>
+        <tr>
+          <th class="cp-matrix__feat">Feature</th>
+          @for (t of tiers; track t) {
+            <th [class.cp-matrix__rec]="configFor(t).popular">{{ configFor(t).label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of matrix; track section.title) {
+          <tr class="cp-matrix__section"><td [attr.colspan]="tiers.length + 1">{{ section.title }}</td></tr>
+          @for (row of section.rows; track row.label) {
+            <tr>
+              <td>{{ row.label }}</td>
+              @for (t of tiers; track t) {
+                <td [class.cp-matrix__rec]="configFor(t).popular">
+                  @if (isBoolValue(row.values[t])) {
+                    @if (row.values[t]) {
+                      <span class="cp-matrix__check">✓</span>
+                    } @else {
+                      <span class="cp-matrix__dash">—</span>
+                    }
+                  } @else {
+                    <span>{{ row.values[t] }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════ SOCIAL PROOF ═══════════ -->
+  <div class="cp-section-title">
+    Trusted by operations teams
+    <small>Real stories from teams who stopped firefighting</small>
+  </div>
+  <div class="cp-proof">
+    <div class="cp-proof__card">
+      <p class="cp-proof__quote">We cut our MTTR from 42 minutes to under 8 — the auto-healing runbooks catch things before the on-call even gets paged.</p>
+      <div class="cp-proof__author">
+        <div class="cp-proof__avatar">AK</div>
+        <div>
+          <div class="cp-proof__name">Anita Krishnan</div>
+          <div class="cp-proof__role">SRE Lead · Fintech startup · Growth plan</div>
+        </div>
+      </div>
+    </div>
+    <div class="cp-proof__card">
+      <p class="cp-proof__quote">Three days to onboard 40 servers. Worth it just for the compliance scans — we passed our SOC 2 audit without changing our pipeline.</p>
+      <div class="cp-proof__author">
+        <div class="cp-proof__avatar">MO</div>
+        <div>
+          <div class="cp-proof__name">Marcus Okafor</div>
+          <div class="cp-proof__role">Director of Infra · SaaS scale-up · Growth plan</div>
+        </div>
+      </div>
+    </div>
+    <div class="cp-proof__card">
+      <p class="cp-proof__quote">The AI RCA surfaces the exact commit that broke things. It's like having a senior engineer paired with every alert.</p>
+      <div class="cp-proof__author">
+        <div class="cp-proof__avatar">LP</div>
+        <div>
+          <div class="cp-proof__name">Lena Park</div>
+          <div class="cp-proof__role">Platform Engineer · Enterprise customer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FAQ ═══════════ -->
+  <div class="cp-section-title">Common questions</div>
+  <div class="cp-faq">
+    <div class="cp-faq__item">
+      <h4>Does this replace my cloud bill?</h4>
+      <p>No. Vyomira is a monitoring and operations platform. You keep your existing AWS / GCP / Azure billing. If you signed up through a referral, your cloud invoice may include a separate referral discount — that's unrelated to your Vyomira plan.</p>
+    </div>
+    <div class="cp-faq__item">
+      <h4>Can I change plans later?</h4>
+      <p>Yes. Upgrade anytime — new features unlock immediately. Downgrade at the end of the billing cycle. Your data sticks around for 30 days if you cancel so you can re-activate without losing history.</p>
+    </div>
+    <div class="cp-faq__item">
+      <h4>How does the 14-day trial work?</h4>
+      <p>Pick any paid tier, no credit card. Full feature access for 14 days. We'll send a reminder three days before it expires — if you don't pick a plan, your workspace drops to Free (you keep the data).</p>
+    </div>
+    <div class="cp-faq__item">
+      <h4>What happens to the agents I already added on Free?</h4>
+      <p>They keep running. If you're over-limit after a trial ends, we pause the newest agents until you're within the Free limit — no data loss, just a pause. Adding a plan unpauses them instantly.</p>
+    </div>
+    <div class="cp-faq__item">
+      <h4>Do you offer discounts for startups or non-profits?</h4>
+      <p>Yes — 50% off Growth for seed-stage startups and registered non-profits. <a routerLink="/contact" [queryParams]="{ topic: 'startup' }">Contact sales</a>.</p>
+    </div>
+  </div>
+</div>

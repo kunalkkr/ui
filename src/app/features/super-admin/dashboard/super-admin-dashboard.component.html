@@ -1,0 +1,218 @@
+<div class="sa-dashboard">
+  <div class="sa-dashboard__header">
+    <vy-page-header
+      title="Platform Overview"
+      subtitle="Health and activity across every tenant on Vyomira"
+    ></vy-page-header>
+    <div class="sa-dashboard__actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="sa-dashboard__state">
+      <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+      <span>Loading platform metrics…</span>
+    </div>
+  } @else if (error()) {
+    <div class="sa-dashboard__state sa-dashboard__state--error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button color="warn" (click)="load()">Retry</button>
+    </div>
+  } @else if (data()) {
+    @let d = data()!;
+
+    <!-- Hero KPIs -->
+    <section class="sa-section">
+      <div class="sa-section__title">Platform</div>
+      <div class="sa-grid sa-grid--4">
+        <vy-kpi-card
+          icon="business"
+          [value]="d.totalTenants"
+          label="Total tenants"
+          color="var(--vy-primary)"
+        />
+        <vy-kpi-card
+          icon="check_circle"
+          [value]="d.activeTenants"
+          label="Active tenants"
+          color="var(--vy-success)"
+        />
+        <vy-kpi-card
+          icon="pause_circle"
+          [value]="d.suspendedTenants"
+          label="Suspended tenants"
+          color="var(--vy-warning)"
+        />
+        <vy-kpi-card
+          icon="group"
+          [value]="d.totalUsers"
+          label="Total users"
+          color="var(--vy-info)"
+        />
+      </div>
+    </section>
+
+    <!-- Agent fleet -->
+    <section class="sa-section">
+      <div class="sa-section__title">Agent fleet</div>
+      <div class="sa-grid sa-grid--4">
+        <vy-kpi-card
+          icon="smart_toy"
+          [value]="d.totalAgents"
+          label="Total agents"
+          color="var(--vy-primary)"
+        />
+        <vy-kpi-card
+          icon="sensors"
+          [value]="d.onlineAgents"
+          label="Online"
+          color="var(--vy-success)"
+        />
+        <vy-kpi-card
+          icon="warning"
+          [value]="d.degradedAgents"
+          label="Degraded"
+          color="var(--vy-warning)"
+        />
+        <vy-kpi-card
+          icon="sensors_off"
+          [value]="d.offlineAgents"
+          label="Offline"
+          color="var(--vy-error)"
+        />
+      </div>
+    </section>
+
+    <!-- Revenue / Licenses -->
+    <section class="sa-section">
+      <div class="sa-section__title">Revenue &amp; licenses</div>
+      <div class="sa-grid sa-grid--3">
+        <div class="sa-card">
+          <div class="sa-card__head">
+            <div>
+              <div class="sa-card__title">Licenses</div>
+              <div class="sa-card__value">{{ d.activeLicenses }} / {{ d.totalLicenses }}</div>
+              <div class="sa-card__sub">active of total issued</div>
+            </div>
+            <mat-icon class="sa-card__icon">vpn_key</mat-icon>
+          </div>
+          <div class="sa-card__bar">
+            <mat-progress-bar mode="determinate" [value]="licenseActivation()" color="primary"></mat-progress-bar>
+            <span class="sa-card__bar-label">{{ licenseActivation() }}% active</span>
+          </div>
+          <a class="sa-card__link" routerLink="/superadmin/licenses">Manage licenses →</a>
+        </div>
+
+        <div class="sa-card">
+          <div class="sa-card__head">
+            <div>
+              <div class="sa-card__title">Seat utilisation</div>
+              <div class="sa-card__value">{{ d.totalSeatsUsed }}</div>
+              <div class="sa-card__sub">of {{ d.totalSeatsUsed + d.totalSeatsAvailable }} available</div>
+            </div>
+            <mat-icon class="sa-card__icon">group</mat-icon>
+          </div>
+          <div class="sa-card__bar">
+            <mat-progress-bar
+              mode="determinate"
+              [value]="seatUtilization()"
+              [color]="seatUtilization() >= 85 ? 'warn' : 'primary'"
+            ></mat-progress-bar>
+            <span class="sa-card__bar-label">{{ seatUtilization() }}% claimed</span>
+          </div>
+          <div class="sa-card__sub sa-card__sub--hint">
+            {{ d.totalSeatsAvailable }} seats remaining across all tenants
+          </div>
+        </div>
+
+        <div class="sa-card">
+          <div class="sa-card__head">
+            <div>
+              <div class="sa-card__title">Cloud accounts</div>
+              <div class="sa-card__value">{{ d.totalCloudAccounts }}</div>
+              <div class="sa-card__sub">aggregated across tenants</div>
+            </div>
+            <mat-icon class="sa-card__icon">cloud</mat-icon>
+          </div>
+          <a class="sa-card__link" routerLink="/superadmin/cost-analytics">Open cost analytics →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Health summary -->
+    <section class="sa-section">
+      <div class="sa-section__title">Health summary</div>
+      <div class="sa-grid sa-grid--2">
+        <div class="sa-card">
+          <div class="sa-card__title">Tenant health</div>
+          <div class="sa-health">
+            <div class="sa-health__number">{{ tenantHealth() }}%</div>
+            <div class="sa-health__label">
+              <strong>{{ d.activeTenants }}</strong> of {{ d.totalTenants }} tenants active
+            </div>
+          </div>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="tenantHealth()"
+            [color]="tenantHealth() >= 90 ? 'primary' : 'warn'"
+          ></mat-progress-bar>
+        </div>
+
+        <div class="sa-card">
+          <div class="sa-card__title">Agent health</div>
+          <div class="sa-health">
+            <div class="sa-health__number">{{ agentHealth() }}%</div>
+            <div class="sa-health__label">
+              <strong>{{ d.onlineAgents }}</strong> of {{ d.totalAgents }} agents online
+            </div>
+          </div>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="agentHealth()"
+            [color]="agentHealth() >= 90 ? 'primary' : 'warn'"
+          ></mat-progress-bar>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick links -->
+    <section class="sa-section">
+      <div class="sa-section__title">Quick actions</div>
+      <div class="sa-quick">
+        <a class="sa-quick__item" routerLink="/superadmin/tenants">
+          <mat-icon>business</mat-icon>
+          <div>
+            <div class="sa-quick__title">Manage tenants</div>
+            <div class="sa-quick__sub">Suspend, reactivate, set discount</div>
+          </div>
+        </a>
+        <a class="sa-quick__item" routerLink="/superadmin/licenses">
+          <mat-icon>vpn_key</mat-icon>
+          <div>
+            <div class="sa-quick__title">Issue license</div>
+            <div class="sa-quick__sub">Create new plan key for a tenant</div>
+          </div>
+        </a>
+        <a class="sa-quick__item" routerLink="/superadmin/announcements">
+          <mat-icon>campaign</mat-icon>
+          <div>
+            <div class="sa-quick__title">Post announcement</div>
+            <div class="sa-quick__sub">Notify all tenants</div>
+          </div>
+        </a>
+        <a class="sa-quick__item" routerLink="/superadmin/audit-logs">
+          <mat-icon>history</mat-icon>
+          <div>
+            <div class="sa-quick__title">Review audit trail</div>
+            <div class="sa-quick__sub">Every admin action, logged</div>
+          </div>
+        </a>
+      </div>
+    </section>
+  }
+</div>

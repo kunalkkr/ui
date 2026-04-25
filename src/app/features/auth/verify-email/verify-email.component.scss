@@ -1,0 +1,47 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vy-bg-primary);
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 32px;
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: 16px;
+}
+
+.auth-brand { text-align: center; margin-bottom: 32px; }
+
+.auth-logo {
+  width: 48px; height: 48px; border-radius: 12px; background: var(--vy-primary); color: white;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; margin-bottom: 12px;
+}
+
+.auth-title { font-size: 28px; font-weight: 700; color: var(--vy-text-primary); margin: 0; }
+.auth-subtitle { color: var(--vy-text-secondary); margin: 4px 0 0; }
+.auth-email { color: var(--vy-primary); font-weight: 600; margin: 4px 0 0; word-break: break-all; }
+.full-width { width: 100%; }
+.auth-submit { height: 48px; font-size: 16px; margin-top: 8px; }
+.resend-section { text-align: center; margin-top: 24px; }
+.resend-text { color: var(--vy-text-secondary); margin: 0 0 8px; font-size: 14px; }
+.resend-countdown { color: var(--vy-text-secondary); font-size: 14px; margin: 0; }
+
+@media (max-width: 480px) {
+  .auth-page { padding: 16px; }
+
+  .auth-card { padding: 28px 20px; border-radius: 12px; }
+
+  .auth-brand { margin-bottom: 24px; }
+
+  .auth-title { font-size: 22px; }
+
+  .auth-submit { height: 44px; font-size: 15px; }
+
+  .resend-text, .resend-countdown { font-size: 13px; }
+}

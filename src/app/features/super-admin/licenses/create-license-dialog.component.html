@@ -1,0 +1,100 @@
+<div class="cl">
+  <div class="cl__head">
+    <mat-icon>vpn_key</mat-icon>
+    <div>
+      <h2 class="cl__title">Issue license</h2>
+      <p class="cl__sub">Step {{ step() }} of 4</p>
+    </div>
+  </div>
+
+  <div class="cl__steps">
+    <span class="cl__pill" [class.active]="step() >= 1" [class.done]="step() > 1">1 · Tenant</span>
+    <span class="cl__pill" [class.active]="step() >= 2" [class.done]="step() > 2">2 · Plan</span>
+    <span class="cl__pill" [class.active]="step() >= 3" [class.done]="step() > 3">3 · Seats &amp; expiry</span>
+    <span class="cl__pill" [class.active]="step() >= 4">4 · Confirm</span>
+  </div>
+
+  <!-- STEP 1 -->
+  @if (step() === 1) {
+    <div class="cl__body">
+      <label class="cl__label">Which tenant?</label>
+      <mat-form-field appearance="outline" class="cl__full">
+        <mat-label>Tenant</mat-label>
+        <mat-select [(ngModel)]="tenantId">
+          @for (t of tenants(); track t.oid) {
+            <mat-option [value]="t.oid">{{ t.companyName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <p class="cl__hint">Only tenants without an ACTIVE license are typical candidates.</p>
+    </div>
+  }
+
+  <!-- STEP 2 -->
+  @if (step() === 2) {
+    <div class="cl__body">
+      <label class="cl__label">Pick a plan tier</label>
+      <div class="cl__plans">
+        @for (p of plans; track p.code) {
+          <button type="button" class="cl__plan" [class.active]="plan === p.code" (click)="plan = p.code; maxSeats = p.defaultSeats">
+            <div class="cl__plan-name">{{ p.label }}</div>
+            <div class="cl__plan-seats">{{ p.defaultSeats }} default seats</div>
+            <div class="cl__plan-desc">{{ p.description }}</div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- STEP 3 -->
+  @if (step() === 3) {
+    <div class="cl__body cl__body--row">
+      <div class="cl__field">
+        <label class="cl__label">Max seats</label>
+        <input type="number" min="1" [(ngModel)]="maxSeats" class="cl__input" />
+        <p class="cl__hint">Agents claim seats on first registration. You can adjust later.</p>
+      </div>
+      <div class="cl__field">
+        <label class="cl__label">Expires on</label>
+        <input type="date" [(ngModel)]="expiresAt" class="cl__input" />
+        <p class="cl__hint">After this date the license moves to EXPIRED.</p>
+      </div>
+      <div class="cl__field cl__field--full">
+        <label class="cl__label">Notes <span class="cl__opt">(internal)</span></label>
+        <textarea rows="2" [(ngModel)]="notes" class="cl__input" placeholder="e.g. signed Q2 2026 contract"></textarea>
+      </div>
+    </div>
+  }
+
+  <!-- STEP 4 -->
+  @if (step() === 4) {
+    <div class="cl__body">
+      <div class="cl__summary">
+        <div class="cl__row"><span>Tenant</span><strong>{{ tenantName() }}</strong></div>
+        <div class="cl__row"><span>Plan</span><strong>{{ plan }}</strong></div>
+        <div class="cl__row"><span>Max seats</span><strong>{{ maxSeats }}</strong></div>
+        <div class="cl__row"><span>Expires</span><strong>{{ expiresAt }}</strong></div>
+        @if (notes) { <div class="cl__row"><span>Notes</span><strong>{{ notes }}</strong></div> }
+      </div>
+      <p class="cl__hint">After issuing, the license key will be copied to your clipboard.</p>
+      @if (error()) {
+        <p class="cl__err">{{ error() }}</p>
+      }
+    </div>
+  }
+
+  <div class="cl__actions">
+    <button type="button" mat-button (click)="cancel()">Cancel</button>
+    <span class="cl__spacer"></span>
+    @if (step() > 1) {
+      <button type="button" mat-button (click)="prev()" [disabled]="submitting()">Back</button>
+    }
+    @if (step() < 4) {
+      <button type="button" mat-flat-button color="primary" (click)="next()" [disabled]="!canAdvance()">Next</button>
+    } @else {
+      <button type="button" mat-flat-button color="primary" (click)="submit()" [disabled]="submitting()">
+        @if (submitting()) { Issuing… } @else { Issue license }
+      </button>
+    }
+  </div>
+</div>

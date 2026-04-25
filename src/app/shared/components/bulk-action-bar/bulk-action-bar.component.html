@@ -1,0 +1,10 @@
+@if (count() > 0) {
+  <div class="bab">
+    <span class="bab__count">{{ count() }} selected</span>
+    <ng-content></ng-content>
+    <button mat-button class="bab__clear" (click)="clear.emit()">
+      <mat-icon>close</mat-icon>
+      Clear
+    </button>
+  </div>
+}

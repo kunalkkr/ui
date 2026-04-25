@@ -1,0 +1,19 @@
+.table-container {
+  background: var(--vy-bg-surface);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius);
+  overflow: hidden;
+}
+.full-width { width: 100%; }
+.empty-text { color: var(--vy-text-muted); padding: 24px 0; }
+.metric-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--vy-bg-elevated);
+  color: var(--vy-text-secondary);
+}
+.z-critical { color: var(--vy-error); font-weight: 700; }
+.z-warning { color: var(--vy-warning); font-weight: 600; }
